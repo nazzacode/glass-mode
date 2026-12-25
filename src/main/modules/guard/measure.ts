@@ -88,10 +88,11 @@ export const measure = (layer: HTMLElement): Found[] | null => {
 				if (clear < 0.15 && letter) {
 					grounds.push(apca(letter, ground.map((v) => v / (1 - clear)) as Rgb));
 					letter = null;
-					if (panes.length) outer = panes[panes.length - 1];
+					const p = panes[panes.length - 1];
+					if (p && (!outer || area(p.getBoundingClientRect()) > area(outer.getBoundingClientRect()))) outer = p; // the box, not a button in it
 				}
 				if (clear < 0.02) {
-					solid++;
+					if (mine) solid++; // by its own paint: an opaque page under a clear bar scrolls
 					break;
 				}
 			}

@@ -17,13 +17,22 @@ const SWEEP_EVERY = 250; // ms between sweeps while scrolling
 
 // ── painting: attributes for glass.css; inside a shadow root its rules don't reach, so inline there
 const TONE = { dark: "rgba(38, 38, 44, .95)", light: "rgba(255, 255, 255, .95)" };
-const textColors = (e: Element): Rgb[] =>
-	[e, ...e.querySelectorAll("*")].filter((x) => words(x)).slice(0, 12).flatMap((x) => {
+/** letters that stand on the pane itself: not on a button's own fill, not hidden */
+const onPane = (x: Element, pane: Element): boolean => {
+	if (!x.getClientRects().length) return false;
+	for (let e: Element | null = x; e && e !== pane; e = up(e)) if ((toRgba(getComputedStyle(e).backgroundColor)?.[3] ?? 0) > 0.5) return false;
+	return true;
+};
+const textColors = (pane: Element): Rgb[] =>
+	[pane, ...pane.querySelectorAll("*")].filter((x) => words(x) && onPane(x, pane)).slice(0, 12).flatMap((x) => {
 		const c = toRgba(getComputedStyle(x).color);
-		return c ? [[c[0], c[1], c[2]] as Rgb] : [];
+		const n = Math.min(10, 1 + Math.floor((x.textContent?.trim().length ?? 0) / 40)); // a paragraph outvotes a label
+		return c ? Array.from({ length: n }, () => [c[0], c[1], c[2]] as Rgb) : [];
 	});
 
-const paint = ({ pane, mark }: Found): void => {
+/** true = it changed something */
+const paint = ({ pane, mark }: Found): boolean => {
+	const was = `${pane.dataset.tzFrost} ${pane.dataset.tzTone}`;
 	const glass = document.documentElement.dataset.tzGlass === "light" ? "light" : "dark";
 	const tone = toneFor(textColors(pane), glass);
 	// a site's own background transition would fade the pane in over the letters it's there to hide
@@ -31,10 +40,12 @@ const paint = ({ pane, mark }: Found): void => {
 	if (pane.dataset.tzFrost !== mark) pane.dataset.tzFrost = mark;
 	if (tone) pane.dataset.tzTone = tone;
 	else delete pane.dataset.tzTone;
-	if (pane.getRootNode() === document) return;
+	const changed = was !== `${pane.dataset.tzFrost} ${pane.dataset.tzTone}`;
+	if (pane.getRootNode() === document) return changed;
 	const solid = tone ? TONE[tone] : "rgba(var(--g-rgb-raised), max(var(--g-a-popover), .95))";
 	pane.style.setProperty("background-color", mark === "solid" || tone ? solid : "var(--g-popover)", "important");
 	pane.style.setProperty("backdrop-filter", mark === "solid" ? "none" : "var(--g-blur)", "important");
+	return changed;
 };
 
 const wipe = (e: HTMLElement): void => {
@@ -151,6 +162,12 @@ class Guard {
 		if (!all) this.sweepSoon();
 	}
 
+	private verify(l: HTMLElement): void {
+		this.done.delete(l);
+		for (const e of [l, ...l.querySelectorAll<HTMLElement>("[data-tz-frost]")]) if (e.dataset.tzFrost && e.isConnected) paint({ pane: e, mark: e.dataset.tzFrost as Mark });
+		this.recheck([l]);
+	}
+
 	private recheck(layers: HTMLElement[]): void {
 		forget();
 		this.check(layers.filter((l) => !this.done.has(l)));
@@ -196,7 +213,7 @@ class Guard {
 			const found = measure(l);
 			if (found?.length === 0) this.done.add(l);
 			for (const f of found ?? []) {
-				paint(f);
+				if (paint(f)) setTimeout(() => this.observer && this.verify(l), 600); // its letters may still be changing colour
 				forget(f.pane);
 				this.marked.add(f.pane);
 				if (f.pane === l) this.done.add(l);

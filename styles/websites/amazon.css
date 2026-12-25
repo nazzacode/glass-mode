@@ -20,7 +20,7 @@
 	background-color: var(--g-paper) !important;
 	border-radius: 8px;
 }
-#a-page :is(.a-color-base, .a-color-price, .a-price, .a-size-base, .a-size-medium, .a-size-large, h1, h2, h3, h4, p, li, label, td, th, .a-text-bold, .a-list-item):not(.a-button *, .a-badge *, #navbar *, #nav-belt *, #nav-main *) {
+#a-page :is(.a-color-base, .a-color-price, .a-price, .a-size-base, .a-size-medium, .a-size-large, h1, h2, h3, h4, p, li, label, td, th, .a-text-bold, .a-list-item):not([class*="single-creative-card"], [class*="single-creative-card"] *, .a-button *, .a-badge *, #navbar *, #nav-belt *, #nav-main *) {
 	color: var(--g-fg) !important;
 }
 #a-page :is(.a-color-secondary, .a-color-tertiary):not(.a-button *, .a-badge *) {
@@ -76,4 +76,9 @@
 }
 .hmenu-dark-bkg-color {
 	background-color: var(--g-scrim) !important;
+}
+
+/* home page: one white sheet under all cards */
+:is(#gwm-Deck, #gwm-Deck-btf) {
+	background: transparent !important;
 }

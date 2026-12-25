@@ -33,6 +33,14 @@ They were tested signed out, so signed-in pages may still have solid patches.
 Linear's home page, Spotify's home and search, and DuckDuckGo's Search Assist lost the solid blocks they had picked up
 from recent redesigns. The opacity slider now lands exactly on the number it shows.
 
+**Add this site.** On a site without glass the popup has one button. It turns on automatic glass for that site, or, with
+the helper installed (docs/ADD-A-SITE.md), builds a style on your computer, tests it while you browse, and turns the
+site to glass if it passes. Remove takes it away again.
+
+New sites made this way: BBC, Netlify, AbeBooks, Zen Browser, Vimium, Anthropic and claude.com, tested signed out.
+
+The popup is shorter: this site, opacity, light or dark. Lists and custom styles are in Settings.
+
 ## 1.0.13
 
 **Substack: the writer app reads again.** In the post editor, Preview, Settings, Version history, Info, Edit LaTeX and

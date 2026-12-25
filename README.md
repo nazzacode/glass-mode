@@ -64,11 +64,11 @@ Every site, screen and menu: [https://nazzacode.github.io/glass-mode/](https://n
 
 ## FAQ
 
-**Permissions.** It needs access to every site to style it. It collects nothing and sends nothing. The settings page only asks GitHub whether a newer version exists.
+**Permissions.** It needs access to every site to style it. It collects nothing and sends nothing. The settings page only asks GitHub whether a newer version exists. Talking to the helper is a separate permission, off until you turn it on.
 
 **Performance.** Site styles are plain CSS. The blur comes from your compositor, not the browser. Automatic glass reads the page once, then only what changes.
 
-**Which sites?** 35 styled and tested, listed below. Every other site can use automatic glass.
+**Which sites?** 35 styled and tested, listed below. On any other site, open the popup and press Add this site: automatic glass, or with the [helper](docs/ADD-A-SITE.md) a style built and tested on your computer.
 
 **Something unreadable?** Open the panel and choose Report a problem. It opens a pre-filled issue.
 

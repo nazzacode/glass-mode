@@ -6,8 +6,8 @@
   const W = innerWidth, H = innerHeight, SENT = 'rgb(1, 2, 3)';
   const P = c => (c && c.match(/[\d.]+/g) || []).map(Number);
   const opaque = c => { const a = P(c); return a.length >= 3 && (a.length < 4 || a[3] >= .85); };
-  const norm = (() => { const d = document.createElement('i'); document.body.append(d);
-    return v => { d.style.color = ''; d.style.color = v; return d.style.color ? getComputedStyle(d).color : null; }; })();
+  const norm = (() => { const d = document.createElement('i'), seen = new Map(); document.body.append(d);   // each value once: sites carry thousands of tokens
+    return v => { if (!seen.has(v)) { d.style.color = ''; d.style.color = v; seen.set(v, d.style.color ? getComputedStyle(d).color : null); } return seen.get(v); }; })();
   const sel = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : '')
     + (e.dataset.testid ? `[data-testid=${e.dataset.testid}]` : '') + [...e.classList].slice(0, 2).map(c => '.' + c).join('');
   const scopesOf = el => { const s = [document.documentElement, document.body]; for (let x = el, d = 0; x && d < 14; x = x.parentElement, d++) s.push(x); return [...new Set(s)]; };
@@ -16,10 +16,12 @@
       for (const p of cs) if (p.startsWith('--')) { const v = cs.getPropertyValue(p).trim();
         if (v.length < 80 && (target === null || norm(v) === target)) out.add(p); } }
     return [...out]; };
-  const drivers = (el, prop, cands) => { const scopes = scopesOf(el), out = [];
-    for (const k of cands) { scopes.forEach(s => s.style.setProperty(k, SENT, 'important'));
-      if (getComputedStyle(el)[prop] === SENT) out.push(k); scopes.forEach(s => s.style.removeProperty(k)); }
-    return out; };
+  // halving: a group of candidates that changes nothing when set together holds no driver (one restyle instead of hundreds)
+  const drivers = (el, prop, cands) => { const scopes = scopesOf(el);
+    const moves = ks => { for (const s of scopes) for (const k of ks) s.style.setProperty(k, SENT, 'important');
+      const hit = getComputedStyle(el)[prop] === SENT; for (const s of scopes) for (const k of ks) s.style.removeProperty(k); return hit; };
+    const find = ks => !ks.length || !moves(ks) ? [] : ks.length === 1 ? ks : [...find(ks.slice(0, ks.length >> 1)), ...find(ks.slice(ks.length >> 1))];
+    return find(cands); };
   const rect = e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
 
   // surfaces: topmost opaque background on a 20×14 grid (incl. <html>: some sites paint the page there)

@@ -45,6 +45,8 @@ A site passes when, in both themes and over the darkest and the brightest wallpa
 `tools/glasslab/web/tune.txt` is for fixing against; `heldout.txt` is only ever measured. Numbers are the floor: look at
 the renders, and Nathan's eye decides thickness, blur and defaults.
 
+A site without a style: one button in the popup builds and tests one on your computer ([ADD-A-SITE.md](ADD-A-SITE.md)).
+
 ## Still open
 
 - Auto glass is off by default. Of 65 ordinary sites, signed out, 49 are readable in both themes (21 before; 2026-12-25). On

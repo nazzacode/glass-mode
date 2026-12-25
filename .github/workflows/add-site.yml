@@ -60,7 +60,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NAME: ${{ steps.req.outputs.name }}
           URL: ${{ steps.req.outputs.url }}
-        run: python -m tools.glasslab add "$NAME" "$URL" --agent --rounds 4
+        run: python -m tools.glasslab add "$NAME" "$URL" --agent --rounds 4 --build
 
       - name: Collect
         env:

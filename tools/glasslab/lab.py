@@ -55,6 +55,8 @@ def command():
         common.append("-remote-allow-system-access")
     if BROWSER == "zen":
         env = ["--env=MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1"] if os.environ.get("GLASSLAB_SYSTEM") else []  # Zen 1.27: the flag alone no longer does
+        if home := os.environ.get("GLASSLAB_HOME"):  # another HOME: native messaging hosts are looked up in ~/.mozilla
+            env.append(f"--env=HOME={home}")
         return ["flatpak", "run", *env, "--command=/app/zen/zen", APP, *common]
     return [os.environ.get("GLASSLAB_FIREFOX", "firefox"), *common]
 
@@ -164,6 +166,7 @@ class Page:
 
     def __init__(self, b, ctx):
         self.b, self.ctx = b, ctx
+        self.wait, self.arrived = "complete", None      # job.py: don't wait for the last tracker; answer cookie notices
 
     async def eval(self, expr):
         return await self.b.eval(self.ctx, expr)
@@ -193,12 +196,14 @@ class Page:
         acts += [{"type": "keyUp", "value": k} for k in reversed(mods)]
         await self.actions({"type": "key", "id": "kbd", "actions": acts})
 
-    async def goto(self, url, settle=7, act=None, wait="complete"):
+    async def goto(self, url, settle=7, act=None, wait=None):
         try:
-            await self.b.call("browsingContext.navigate", context=self.ctx, url=url, wait=wait)
-        except RuntimeError as e:
-            print(f"  nav: {e}")
+            await asyncio.wait_for(self.b.call("browsingContext.navigate", context=self.ctx, url=url, wait=wait or self.wait), 60)
+        except (RuntimeError, TimeoutError) as e:
+            print(f"  nav: {e or 'still loading after 60 s'}")
         await asyncio.sleep(settle)
+        if self.arrived:
+            await self.arrived(self)
         if act:
             await self.eval(act)
             await asyncio.sleep(4)
@@ -266,7 +271,7 @@ async def session(xpi, log_path, viewport=(1400, 1000), scheme="dark", extra_pre
     kill()
     time.sleep(1)
     setup(xpi, scheme, extra_prefs, also)
-    proc = subprocess.Popen(command(), stdout=open(log_path, "w"), stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(command(), env={**os.environ, "HOME": os.environ.get("GLASSLAB_HOME") or str(Path.home())} if BROWSER != "zen" else None, stdout=open(log_path, "w"), stderr=subprocess.STDOUT)
     try:
         for _ in range(60):
             try:

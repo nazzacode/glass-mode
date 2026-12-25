@@ -48,6 +48,20 @@ async def layers(pg, seen, when, shot):
                 (await pg.shot()).save(shot.with_name(f"{shot.name}.{l['kind']}-{explore.slug(l['label'])}.png"))
 
 
+async def walk(pg, seen, shot):
+    """the layers a reader meets without clicking: on arrival, while scrolling, under the pointer in the top navigation"""
+    await layers(pg, seen, "open", shot)
+    for y in (500, 0):
+        await pg.eval(SCROLL % y)
+        await asyncio.sleep(0.8)
+        await layers(pg, seen, "scroll", shot)
+    for x, y in json.loads(await pg.eval(HOVERS) or "[]"):
+        await pg.actions({"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerMove", "x": int(x), "y": int(y)}]})
+        await asyncio.sleep(0.6)
+        await layers(pg, seen, "hover", shot)
+    await pg.actions({"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerMove", "x": 2, "y": 700}]})
+
+
 async def page(pg, url, mode, out, native=False, settle=6):
     with contextlib.suppress(asyncio.TimeoutError):  # one hanging tracker holds `complete` back for good
         await asyncio.wait_for(pg.goto(url, 0, wait="interactive"), 20)
@@ -73,16 +87,7 @@ async def page(pg, url, mode, out, native=False, settle=6):
         im.save(out / f"{name(url)}.{mode}.{k}.png")
     m = legible(boxes, was, black, white, bounds, still)
     seen, shot = {}, out / f"{name(url)}.{mode}"
-    await layers(pg, seen, "open", shot)
-    for y in (500, 0):
-        await pg.eval(SCROLL % y)
-        await asyncio.sleep(0.8)
-        await layers(pg, seen, "scroll", shot)
-    for x, y in json.loads(await pg.eval(HOVERS) or "[]"):
-        await pg.actions({"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerMove", "x": int(x), "y": int(y)}]})
-        await asyncio.sleep(0.6)
-        await layers(pg, seen, "hover", shot)
-    await pg.actions({"type": "pointer", "id": "mouse", "parameters": {"pointerType": "mouse"}, "actions": [{"type": "pointerMove", "x": 2, "y": 700}]})
+    await walk(pg, seen, shot)
 
     async def one(key, t, new):
         await layers(pg, seen, f"click {t['label'][:30]}", shot)

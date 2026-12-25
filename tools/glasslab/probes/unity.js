@@ -25,6 +25,7 @@
       const cs = getComputedStyle(e);
       if (e.tagName === 'IFRAME') { unmeasured++; break; }   // cross-origin frames: can't see in → not a fail, not a pass
       if (/^(IMG|VIDEO|CANVAS|SVG|PICTURE)$/.test(e.tagName) || (cs.backgroundImage !== 'none' && !cs.backgroundImage.includes('gradient'))) break;
+      if (e.dataset.tzFrost) { ok++; tally.guard = (tally.guard || 0) + 1; break; }   // painted by the readable-layers guard: ours
       const c = P(cs.backgroundColor); if (!c || c[3] * opacity(e) < .15) continue;  // thin overlays (state layers) aren't surfaces
       // site data colour (event chip, label, avatar) set inline — exempt when chip-sized; not keyword/var values (background:
       // inherit wrappers). Big inline surfaces are JS-painted panels (Linear lane headers, 615×35) → judged like any other

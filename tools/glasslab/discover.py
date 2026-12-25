@@ -113,6 +113,17 @@ def plan(d):
     return m, todo, scopes
 
 
+FIELDS = """/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+"""
+
+
 def render_css(name, url, d, content_first, dark_only):
     m, todo, scopes = plan(d)
     tokenless = not any(not s["hardcoded"] for s in d["surfaces"])
@@ -144,10 +155,11 @@ body :where(div, section, header, nav, aside, main, footer, ul, li, table, tbody
 	backdrop-filter: var(--g-blur);
 }
 body,
-body :where(:not([style*="color"], button, button *, [role="button"], [role="button"] *)) {
+body :where(:not([style*="color"], button, button *, [role="button"], [role="button"] *, a[class*="btn" i], a[class*="btn" i] *, a[class*="button" i], a[class*="button" i] *)) {
 	color: var(--g-fg) !important;
 }
 """)
+    body.append(FIELDS)
     if todo:
         body.append("/* hard-coded leftovers (discover found no driving token) — confirm selectors, prefer role/id/data-testid */\n"
                     + "\n".join(f"/* TODO {why}\n{el} {{\n\t{'color' if 'text' in why else 'background-color'}: {v} !important;\n}} */" for el, v, why in todo) + "\n")
@@ -158,29 +170,30 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+def registry_entry(name, host, css, dark_only=False):
+    host = host.removeprefix("www.")
+    return {"name": name, "matches": ["^https?://(www\\.)?" + host.replace(".", "\\.") + "/"], "css": ["./styles/websites/" + css],
+            **({"glass": "dark"} if dark_only else {}), "run_at": "document_start", "favicon": f"https://icons.duckduckgo.com/ip3/{host}.ico"}
+
+
 def add_registry(name, host, css, dark_only, path=None):
-    """new entry FIRST: the registry's first match wins, and a regenerated site must beat its old entry"""
+    """new entry LAST (the registry's first match wins: a new site never takes over an address an older style covers), in
+    the file's own layout: tabs, its line endings"""
     p = path or ROOT / "data/ContentScripts.json"
     s = p.read_bytes().decode()
-    if f"./styles/websites/{css}" in s:
+    d = json.loads(s)
+    if any(f"./styles/websites/{css}" in w["css"] for w in d["supportedWebsites"]):
         return False
-    nl = "\r\n" if "\r\n" in s else "\n"
-    rx = "^https?://(www\\\\.)?" + host.replace(".", "\\\\.") + "/"
-    j = json.dumps   # names/hosts escaped; regex stays as written
-    entry = (f"\t\t{{{nl}\t\t\t\"name\": {j(name)},{nl}\t\t\t\"matches\": [\"{rx}\"],{nl}"
-             f"\t\t\t\"css\": [{j('./styles/websites/' + css)}],{nl}" + (f"\t\t\t\"glass\": \"dark\",{nl}" if dark_only else "")
-             + f"\t\t\t\"run_at\": \"document_start\",{nl}\t\t\t\"favicon\": {j('https://icons.duckduckgo.com/ip3/' + host + '.ico')}{nl}\t\t}},{nl}")
-    i = s.index("[", s.index('"supportedWebsites"')) + 1 + len(nl)
-    out = s[:i] + entry + s[i:]
-    json.loads(out)  # validate BEFORE writing: a broken registry breaks every site
-    p.write_bytes(out.encode())
+    d["supportedWebsites"].append(registry_entry(name, host, css, dark_only))
+    out = json.dumps(d, indent="\t", ensure_ascii=False) + "\n"
+    p.write_bytes((out.replace("\n", "\r\n") if "\r\n" in s else out).encode())
     return True
 
 
-def add_screen(name, url, act, dark_only):
+def add_screen(name, url, act, dark_only, view="home"):
     p = HERE / "screens.json"
     d = json.loads(p.read_text())
-    sid = f"{slug(name)}-home"
+    sid = f"{slug(name)}-{view}"
     if any(s["id"] == sid for s in d["screens"]):
         return sid
     s = {"id": sid, "url": url}

@@ -16,6 +16,15 @@ export type Switches = { glassEnabled?: boolean; offDomains?: Array<string> };
 export const glassOff = (s: Switches | null | undefined, host: string): boolean =>
 	s?.glassEnabled === false || (s?.offDomains ?? []).includes(host);
 
+/** auto glass on this page (no hand-made style): asked for on this host, or on for all with the per-domain list */
+type AutoSettings = { enableTransparency?: boolean; enableWhitelist?: boolean; blacklistedDomains?: Array<string>; autoDomains?: Array<string> };
+export const autoAllowed = (s: AutoSettings | null | undefined, host: string): boolean => {
+	if (s?.autoDomains?.includes(host)) return true;
+	if (!s?.enableTransparency) return false;
+	const listed = (s.blacklistedDomains ?? []).includes(host);
+	return s.enableWhitelist ? listed : !listed;
+};
+
 /** offDomains with host switched on (removed) or off (added) — new array, no duplicates */
 export const withSiteOff = (list: Array<string> | undefined, host: string, off: boolean): Array<string> =>
 	off ? [...new Set([...(list ?? []), host])] : (list ?? []).filter((h) => h !== host);

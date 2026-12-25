@@ -20,6 +20,7 @@ export type ExtensionSettings = {
 		glassOpacity?: number;
 		glassEnabled?: boolean; // master off switch (undefined = on)
 		offDomains?: Array<string>; // hosts with glass switched off
+		autoDomains?: Array<string>; // hosts where the add button turned auto glass on (no helper on this computer)
 		glassThemeV2?: boolean; // set once the user picks a mode in the auto-aware popup (migration from old "dark" default)
 	};
 };

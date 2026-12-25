@@ -1,6 +1,9 @@
 """glasslab — liquid-glass site styles toolkit (docs/GLASS.md).
 
-  ./glasslab add NAME URL [--agent] [--act JS] [--content-first] [--dark-only]  URL → verified site style, one command
+  ./glasslab add NAME URL [--agent] [--content-first]                 URL → style in the repo, tested; one command
+  ./glasslab job ORIGIN --out DIR                                     the browser's add button: signed out, nothing written to the repo
+  ./glasslab adopt DIR NAME                                           a finished job → the repo (style, registry, screens)
+  ./glasslab helper install|uninstall|serve                           the add button's helper on this computer
   ./glasslab test [FILTER] [--save-baseline] [--compare] [--no-explore]  readability + unity: screens + their hidden UI
   ./glasslab discover URL [--act JS]                                  what actually paints a site (causal tokens)
   ./glasslab new-site NAME URL [--content-first] [--dark-only]        scaffold style + registry + test screen
@@ -44,9 +47,12 @@ def main(argv=None):
     cr.add_argument("name"); cr.add_argument("url"); cr.add_argument("--pages", type=int, default=15); cr.add_argument("--depth", type=int, default=2)
     cr.add_argument("--scheme", choices=["dark", "light"], default="dark"); cr.add_argument("--no-explore", action="store_true")
     cr.add_argument("--settle", type=int, default=7); cr.add_argument("--out"); cr.add_argument("--build", action="store_true")
-    g = sub.add_parser("add"); g.add_argument("name"); g.add_argument("url"); g.add_argument("--act")
-    g.add_argument("--content-first", action="store_true"); g.add_argument("--dark-only", action="store_true")
-    g.add_argument("--agent", action="store_true"); g.add_argument("--rounds", type=int, default=4); g.add_argument("--force", action="store_true")
+    g = sub.add_parser("add"); g.add_argument("name"); g.add_argument("url"); g.add_argument("--content-first", action="store_true")
+    g.add_argument("--agent", action="store_true"); g.add_argument("--rounds", type=int, default=6); g.add_argument("--build", action="store_true")
+    j = sub.add_parser("job"); j.add_argument("origin"); j.add_argument("--out", required=True); j.add_argument("--xpi")
+    j.add_argument("--no-agent", action="store_true"); j.add_argument("--rounds", type=int, default=6)
+    ad = sub.add_parser("adopt"); ad.add_argument("folder"); ad.add_argument("name")
+    he = sub.add_parser("helper"); he.add_argument("action", choices=["install", "uninstall", "serve"])
     d = sub.add_parser("discover"); d.add_argument("url"); d.add_argument("--act"); d.add_argument("--build", action="store_true")
     d.add_argument("--scheme", choices=["dark", "light"], default="dark", help="the site's own theme (prefers-color-scheme)")
     n = sub.add_parser("new-site"); n.add_argument("name"); n.add_argument("url"); n.add_argument("--act")
@@ -110,8 +116,18 @@ def main(argv=None):
         from . import crawl
         return crawl.main(xpi(a.build), a.name, a.url, a.pages, a.depth, a.scheme, not a.no_explore, a.settle, a.out)
     if a.cmd == "add":
-        from . import pipeline
-        return pipeline.add(a.name, a.url, a.act, a.content_first, a.dark_only, a.agent, a.rounds, a.force)
+        from . import job
+        return job.add(a.name, a.url, xpi(a.build), a.agent, a.rounds, a.content_first)
+    if a.cmd == "job":
+        from . import job
+        return job.main(a.origin, a.out, a.xpi or xpi(False), not a.no_agent, a.rounds)
+    if a.cmd == "adopt":
+        from . import job
+        print(f"{job.adopt(a.folder, a.name)}: style, registry entry and screens written")
+        return 0
+    if a.cmd == "helper":
+        from . import helper
+        return getattr(helper, a.action)()
     if a.cmd == "discover":
         from . import discover
         discover.discover(xpi(a.build), a.url, a.act, a.scheme)

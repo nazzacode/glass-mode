@@ -136,7 +136,7 @@ async def visit(pg, screen, fn, triggers=None, settle=3, max_triggers=MAX_TRIGGE
 
 
 async def explore(pg, bounds, screen="page", modes=("dark", "light"), alpha=0.45, shots=None, settle=3, max_triggers=MAX_TRIGGERS,
-                  private=False):
+                  private=False, triggers=None):
     """→ [{key, trigger, layers, modes: {mode: metrics}, ok}] for every trigger that revealed a floating layer"""
     async def one(key, t, layers):
         modes_m = await measure(pg, key, layers, bounds, modes, alpha, shots)
@@ -145,4 +145,4 @@ async def explore(pg, bounds, screen="page", modes=("dark", "light"), alpha=0.45
               f"{'' if m['over_content'] else ' (clear)'}{' blur' if m.get('blur') else ''}{' VEIL' if m.get('veil') else ''} contrast {min(m['contrast']):4.0%}" for md, m in modes_m.items())
               + f"  {'ok' if s['ok'] else 'FAIL'}", flush=True)
         return s
-    return await visit(pg, screen, one, settle=settle, max_triggers=max_triggers, private=private)
+    return await visit(pg, screen, one, triggers, settle=settle, max_triggers=max_triggers, private=private)

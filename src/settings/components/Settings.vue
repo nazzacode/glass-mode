@@ -6,11 +6,12 @@ import { Codemirror } from "vue-codemirror";
 import { ColorPicker } from "vue3-colorpicker";
 import type { Browser } from "webextension-polyfill-ts";
 import { DEFAULT_SETTINGS, GITHUB_ENDPOINTS } from "../../shared/Constants";
-import { REPO } from "../../shared/Glass";
+import { REPO, withSiteOff } from "../../shared/Glass";
 import { getValidColorOrFallback } from "../../shared/Helper";
 import { getActivePageDomain, sendMessageToActiveTabs, sendMessageToDomainTabs, sendMessageToWorker } from "../../shared/MessageHelper";
 import { getContentScripts, loadSettings, saveSettings } from "../../shared/StorageHelper";
 import type { SupportedWebsite } from "../../types/ContentScripts";
+import AddedSites from "./AddedSites.vue";
 import type { ExtensionSettings, SiteSpecificSetting } from "../../types/ExtensionSettings";
 import type { Manifest } from "../../types/Manifest";
 
@@ -274,6 +275,13 @@ const saveCustomStyles = (value: string) => {
 	}, 1000);
 };
 
+const removeAutoDomain = (domain: string) => {
+	if (!extensionSettings.value) return;
+
+	extensionSettings.value.autoDomains = withSiteOff(toRaw(extensionSettings.value.autoDomains), domain, false);
+	saveSettings(toRaw(extensionSettings.value));
+};
+
 const removeBlacklistedDomain = (domain: string) => {
 	if (!extensionSettings.value) return;
 
@@ -369,6 +377,7 @@ const removeBackgroundImage = () => {
             <a class="button" :href="`https://github.com/${REPO}/releases/latest`">GitHub Release</a>
           </div>
         </section>
+        <AddedSites />
         <section>
           <h2 class="headline">General Settings</h2>
           <p class="description">General settings for the extension.</p>
@@ -446,13 +455,22 @@ const removeBackgroundImage = () => {
 
         <section>
           <h2 class="headline">
-            <span>Dynamic Transparency</span>
+            <span>Auto glass on every site without a style</span>
             <button type="button" class="toggle" :class="{active: extensionSettings.enableTransparency}" @click="toggleDynamicTransparency"></button>
           </h2>
           <p class="description">
             Enabling this will enable an experimental approach to make any website transparent by crawling the site to remove backgrounds and adapt colors to keep it as readable and usable as possible.<br/>
             <strong>Please keep in mind that this might not work for some websites, especially with more complex elements as well as overlays and modals!</strong>
           </p>
+          <div class="setting" v-if="extensionSettings.autoDomains?.length">
+            <span class="label">Always on for</span>
+            <ul class="value-list">
+              <li v-for="domain in extensionSettings.autoDomains" :key="domain">
+                {{ domain }}
+                <button type="button" class="remove-button" :aria-label="`Remove ${domain}`" @click="removeAutoDomain(domain)"><img src="../../../assets/icons/x-mark.svg" alt="" /></button>
+              </li>
+            </ul>
+          </div>
           <div class="setting" :class="{disabled: !extensionSettings.enableTransparency}">
             <span class="label">Lightweight Transparency</span>
             <div class="value">

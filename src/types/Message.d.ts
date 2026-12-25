@@ -22,6 +22,10 @@ export type Message = {
 		| "changeGlassOpacity"
 		| "glassCommand"
 		| "glassSet"
+		| "addSite"
+		| "cancelSite"
+		| "removeSite"
+		| "connectHelper"
 		| "insertStyles"
 		| "removeStyles";
 	data?: unknown;

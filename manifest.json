@@ -24,6 +24,9 @@
     "tabs",
     "<all_urls>"
   ],
+  "optional_permissions": [
+    "nativeMessaging"
+  ],
   "web_accessible_resources": [
     "assets/images/*.svg",
     "data/*.json",

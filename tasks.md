@@ -12,8 +12,9 @@ Private notes (site list, launch kit): `launch/` (gitignored, local).
 - [/] Fix every fail from the strict full-suite run (2026-11-16) — see "Lab backlog" below @glass-backlog 2026-11-17
 - [ ] Crawl every covered site (`./glasslab crawl NAME URL`), fix leftover-surface tables; add crawl entry URLs to screens.json
 - [ ] Crawl: open non-link item views (issue peek, row expanders, settings tabs) — biggest remaining blind spot
-- [ ] Feed crawl results into `glasslab add --agent` (agent only sees listed screens today)
-- [ ] `glasslab add`: register at END of ContentScripts.json, CRLF (today: top, LF; fixed by hand each time)
+- [x] Add this site: popup button, helper, first sites (branch `portfolio/glass-add`)
+- [ ] Add job: a site's own full-window menu counts as a veil (anthropic.com); subsites with another design (easyJet holidays) fail the whole host; logos and icons aren't checked, only words
+- [x] `glasslab add`: agent sees three pages + menus, tested on four more; registers at the end, CRLF
 
 - [ ] Lab: mismatched pairs — dark glass over BRIGHT wallpaper (+ light over dark), at Nathan's thin local floors too; Gmail was unreadable live 2026-11-17 (desktop said dark, wallpaper pastel) and no row covered it
 - [x] Desktop (nixos/Yotland, not this repo): DMS light toggle left gsettings color-scheme at prefer-dark → every site's auto glass wrong; make the toggle sync it
@@ -30,7 +31,8 @@ List: `launch/sites-to-add.md` (kept locally)
 
 ## Taste + launch (quality plan order)
 - [ ] A/B votes (GEN-159): rig built, 0 votes — needs Nathan; ask once, don't block on it
-- [ ] Popup redesign in glass tokens (GEN-163 follow-up), in-browser "add this site" button
+- [x] In-browser "add this site" button, shorter popup
+- [ ] `WebInspector.ts` (pick backgrounds to hide) has no button any more: delete it and `siteSpecificSettings.backgroundSelectors`, or bring it back
 - [ ] Week-long bar (GEN-164) → launch (GEN-76)
 
 ## Lab backlog (strict suite 2026-11-16: 62/497 default rows fail; run `./glasslab test FILTER`)

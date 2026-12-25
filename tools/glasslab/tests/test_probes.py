@@ -83,3 +83,32 @@ def test_screen_open_runs_act_keys_after(fixture_url, tmp_path):
             await pg.open(sc)
             return await pg.eval("JSON.stringify(document.body.dataset)")
     assert asyncio.run(go()) == '{"act":"1","after":"true"}'
+
+
+def test_fields_probe_reads_typed_text_and_placeholder(fixture_url, tmp_path):
+    async def go():
+        async with lab.session(None, tmp_path / "browser.log") as pg:
+            await pg.goto(fixture_url("fields.html"), settle=1)
+            return await pg.probe("fields", [[0, 0, 0], [222, 222, 222]], 4)
+    assert [(f["sel"], f["what"]) for f in asyncio.run(go())] == [("input#typed", "typed text"), ("input#hint", "placeholder")]
+
+
+def test_words_on_a_panel_that_ignores_the_pointer_are_judged_by_pixels(fixture_url, tmp_path):
+    """seen on a real site 2026-12-25: a headline turned dark on a navy panel the hit test can't see, and the row passed"""
+    from tools.glasslab import job
+
+    async def go():
+        async with lab.session(None, tmp_path / "browser.log") as pg:
+            await pg.goto(fixture_url("words.html"), settle=1)
+            before = job.legible(await pg.probe("words"), await pg.shot())
+            await pg.eval("document.getElementById('lost').style.color = '#1c1c1e'")
+            return job.unseen(before, job.legible(await pg.probe("words"), await pg.shot()))
+    assert [u["sel"] for u in asyncio.run(go())] == ["h2#lost"]
+
+
+def test_ground_finds_a_panel_the_hit_test_misses(fixture_url, tmp_path):
+    async def go():
+        async with lab.session(None, tmp_path / "browser.log") as pg:
+            await pg.goto(fixture_url("words.html"), settle=1)
+            return await pg.probe("ground", [[40, 32], [600, 32]])
+    assert asyncio.run(go()) == [True, False]

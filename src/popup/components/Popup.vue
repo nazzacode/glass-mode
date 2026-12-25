@@ -1,307 +1,167 @@
 <script setup lang="ts">
-import { css } from "@codemirror/lang-css";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { computed, onMounted, ref, toRaw } from "vue";
-import { Codemirror } from "vue-codemirror";
 import type { Browser } from "webextension-polyfill-ts";
+import { type AddState, JOBS_KEY, NO_STATE, SITES_KEY, type UserSite, ago, failLine, jobLine, live, originOf, siteOf, withUserSites } from "../../shared/AddSite";
 import { DEFAULT_SETTINGS } from "../../shared/Constants";
-import { REPO, glassOff, issueUrl, withSiteOff } from "../../shared/Glass";
-import { getActivePageDomain, sendMessageToActiveTabs, sendMessageToAllTabs, sendMessageToDomainTabs } from "../../shared/MessageHelper";
+import { autoAllowed, glassOff, issueUrl, withSiteOff } from "../../shared/Glass";
+import { sendMessageToAllTabs } from "../../shared/MessageHelper";
+import { siteFor } from "../../shared/Registry";
 import { getContentScripts, loadSettings, saveSettings } from "../../shared/StorageHelper";
 import type { SupportedWebsite } from "../../types/ContentScripts";
-import type { ExtensionSettings, SiteSpecificSetting } from "../../types/ExtensionSettings";
-import type { Manifest } from "../../types/Manifest";
+import type { ExtensionSettings } from "../../types/ExtensionSettings";
+import type { Message } from "../../types/Message";
 
 declare const browser: Browser;
+type Settings = ExtensionSettings["transparentZenSettings"];
 let inputDebounce: number;
-let customStylesSavingDebounce: number;
 
-const manifest: Manifest = browser.runtime.getManifest();
+const version = browser.runtime.getManifest().version;
+const settings = ref<Settings | null>(null);
+const bundled = ref<Array<SupportedWebsite>>([]);
+const userSites = ref<Array<UserSite>>([]);
+const add = ref<AddState>(NO_STATE);
+const url = ref<string>();
 
-const extensionSettings = ref<ExtensionSettings["transparentZenSettings"] | null>(null);
-const supportedWebsites = ref<Array<SupportedWebsite>>([]);
-const currentDomain = ref<string>();
-const currentUrl = ref<string>();
-// is the active page covered by a site style? → feedback button reports a bug, else requests the site
-const currentSupported = computed(() => {
-	const url = currentUrl.value;
-	return !!url && supportedWebsites.value.some((w) => w.matches.some((m) => new RegExp(m).test(url)));
-});
-const host = computed(() => (currentUrl.value?.startsWith("http") ? new URL(currentUrl.value).hostname : undefined));
-const siteStyle = computed(() => {
-	const url = currentUrl.value;
-	return url ? supportedWebsites.value.find((w) => w.matches.some((m) => new RegExp(m).test(url))) : undefined;
-});
+const host = computed(() => (url.value?.startsWith("http") ? new URL(url.value).hostname : undefined));
+const origin = computed(() => originOf(url.value));
+const site = computed(() => siteOf(host.value ?? ""));
+const style = computed(() => (url.value ? siteFor(withUserSites([], bundled.value, userSites.value), url.value) : undefined));
+const mine = computed(() => !!style.value && !bundled.value.includes(style.value));
+const job = computed(() => add.value.jobs.find((j) => j.host === site.value));
+const styleOff = computed(() => settings.value?.disabledWebsites.some((w) => w.name === style.value?.name));
+
 // the off switches: pages follow storage (content script refresh()), so these only save
-const glassOn = computed(() => extensionSettings.value?.glassEnabled !== false);
-const siteOn = computed(() => !host.value || !(extensionSettings.value?.offDomains ?? []).includes(host.value));
-const setGlass = (on: boolean) => {
-	if (!extensionSettings.value) return;
-	extensionSettings.value.glassEnabled = on;
-	saveSettings(toRaw(extensionSettings.value));
+const glassOn = computed(() => settings.value?.glassEnabled !== false);
+const siteOn = computed(() => !!host.value && !glassOff({ offDomains: settings.value?.offDomains }, host.value));
+const auto = computed(() => !style.value && !!host.value && autoAllowed(settings.value, host.value));
+const save = (change: Partial<Settings>) => {
+	settings.value = { ...(toRaw(settings.value) as Settings), ...change };
+	saveSettings(toRaw(settings.value));
 };
-const setSite = (on: boolean) => {
-	if (!extensionSettings.value || !host.value) return;
-	extensionSettings.value.offDomains = withSiteOff(toRaw(extensionSettings.value.offDomains), host.value, !on);
-	saveSettings(toRaw(extensionSettings.value));
-};
-// what this page shows right now — so a control that can't change anything here says why
+const setSite = (on: boolean) => save({ offDomains: withSiteOff(toRaw(settings.value?.offDomains), host.value ?? "", !on) });
+const setAuto = (on: boolean) => save({ autoDomains: withSiteOff(toRaw(settings.value?.autoDomains), host.value ?? "", on) });
+
+// what this page shows right now, in one line
 const status = computed(() => {
-	const s = extensionSettings.value;
-	if (!s) return "";
-	if (s.glassEnabled === false) return "Off everywhere: pages look as in any browser.";
-	if (!host.value) return "Glass only works on web pages.";
-	if (glassOff(s, host.value)) return "Off on this site: it looks as in any browser.";
-	const style = siteStyle.value;
-	if (style) return s.disabledWebsites.some((w) => w.name === style.name) ? `${style.name} style is switched off in the list below.` : `Glass: ${style.name} style.`;
-	const listed = s.blacklistedDomains.includes(host.value);
-	if (s.enableTransparency && (s.enableWhitelist ? listed : !listed)) return "Glass: auto (beta).";
-	return "No style for this site yet, so it stays opaque.";
-});
-const domainDisabled = ref(false);
-const siteSpecificSettings = ref<SiteSpecificSetting>({ domain: "", enabled: false, customStyles: "", backgroundSelectors: [] });
-
-const MODES = [{ value: "auto", label: "Auto" }, { value: "dark", label: "Dark" }, { value: "light", label: "Light" }];
-const isStyleOff = (website: SupportedWebsite) => !!extensionSettings.value?.disabledWebsites.some((site) => site.name === website.name);
-const sortedWebsites = computed(() => {
-	return supportedWebsites.value?.sort((a, b) => a.name.localeCompare(b.name)) ?? [];
+	if (!siteOn.value) return "Glass is off here.";
+	if (styleOff.value) return "This style is switched off in Settings.";
+	if (mine.value) return "Glass, added by you and tested.";
+	if (style.value) return "Glass.";
+	return auto.value ? "Auto glass: a quick guess, not tested." : "No glass yet.";
 });
 
-// glass changed elsewhere (Alt+Shift keys in another window) → show it, so this popup never saves a stale value back
+// ---- add this site: with the helper a tested style is built here; without it auto glass goes on at once ----
+const helper = computed(() => add.value.helper === "ready");
+const tell = (action: Message["action"]) => browser.runtime.sendMessage({ action, value: origin.value });
+const trouble = ref(false);
+const addSite = async () => {
+	if (helper.value) trouble.value = !(await tell("addSite"));
+	else setAuto(true);
+};
+const removeSite = () => (mine.value ? tell("removeSite") : setAuto(false));
+const canRemove = computed(() => mine.value || !!settings.value?.autoDomains?.includes(host.value ?? ""));
+
+const MODES = [
+	{ value: "auto", label: "Auto" },
+	{ value: "dark", label: "Dark" },
+	{ value: "light", label: "Light" },
+] as const;
+const mode = computed(() => (settings.value?.glassThemeV2 ? settings.value.glassTheme : "auto"));
+const setMode = (value: "auto" | "dark" | "light") => {
+	sendMessageToAllTabs({ action: "changeGlassTheme", value });
+	save({ glassTheme: value, glassThemeV2: true });
+};
+const setOpacity = (value: number) => {
+	sendMessageToAllTabs({ action: "changeGlassOpacity", value }); // live while dragging; only the save waits
+	if (settings.value) settings.value.glassOpacity = value;
+	clearTimeout(inputDebounce);
+	inputDebounce = setTimeout(() => save({}), 500);
+};
+
+// changed elsewhere (Alt+Shift keys in another window, the helper) → show it, so this popup never saves a stale value back
 browser.storage.onChanged.addListener((changes) => {
-	const next = changes.transparentZenSettings?.newValue as ExtensionSettings["transparentZenSettings"] | undefined;
-	if (!next || !extensionSettings.value) return;
-	extensionSettings.value.glassOpacity = next.glassOpacity;
-	extensionSettings.value.glassTheme = next.glassTheme;
-	extensionSettings.value.glassThemeV2 = next.glassThemeV2;
+	const next = changes.transparentZenSettings?.newValue as Settings | undefined;
+	if (next && settings.value) settings.value = { ...DEFAULT_SETTINGS, ...next };
+	if (changes[JOBS_KEY]) add.value = (changes[JOBS_KEY].newValue as AddState) ?? NO_STATE;
+	if (changes[SITES_KEY]) userSites.value = (changes[SITES_KEY].newValue as Array<UserSite>) ?? [];
 });
 
-onMounted(() => {
-	browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-		currentUrl.value = tab?.url;
-	});
-	loadSettings().then(async (settings) => {
-		extensionSettings.value = { ...DEFAULT_SETTINGS, ...settings };
-		console.info("Extension settings loaded", settings);
-		getContentScripts().then((contentScripts) => {
-			supportedWebsites.value = contentScripts?.supportedWebsites || [];
-		});
-		currentDomain.value = await getActivePageDomain();
-		if (currentDomain.value !== undefined && currentDomain.value !== null) {
-			if (extensionSettings.value.blacklistedDomains) {
-				domainDisabled.value = extensionSettings.value.blacklistedDomains.indexOf(currentDomain.value) >= 0;
-			}
-			if (extensionSettings.value.siteSpecificSettings) {
-				const settings = extensionSettings.value.siteSpecificSettings.find((setting) => setting.domain === currentDomain.value);
-				if (settings) {
-					siteSpecificSettings.value = settings;
-				}
-			}
-		}
-	});
+onMounted(async () => {
+	const [[tab], saved, scripts, stored] = await Promise.all([browser.tabs.query({ active: true, currentWindow: true }), loadSettings(), getContentScripts(), browser.storage.local.get([JOBS_KEY, SITES_KEY])]);
+	url.value = tab?.url;
+	bundled.value = scripts?.supportedWebsites ?? [];
+	add.value = (stored[JOBS_KEY] as AddState) ?? NO_STATE;
+	userSites.value = (stored[SITES_KEY] as Array<UserSite>) ?? [];
+	settings.value = { ...DEFAULT_SETTINGS, ...saved };
 });
 
-const changeSetting = (event: Event) => {
-	const changed = event.target as HTMLInputElement;
-	if (changed.name === "glass-opacity") sendMessageToAllTabs({ action: "changeGlassOpacity", value: Number(changed.value) }); // live while dragging; only the save below waits
-	if (changed.name === "glass-theme") sendMessageToAllTabs({ action: "changeGlassTheme", value: changed.value });
-	if (inputDebounce) {
-		clearTimeout(inputDebounce);
-	}
-
-	inputDebounce = setTimeout(async () => {
-		const input = event.target as HTMLInputElement;
-		switch (input.name) {
-			case "enable-transparency":
-				sendMessageToAllTabs({ action: "toggleTransparency", enabled: input.checked });
-				break;
-			case "enable-whitelist":
-				sendMessageToAllTabs({ action: "toggleWhitelist", enabled: input.checked });
-				break;
-			case "blacklist-domain":
-				await toggleDomainBlacklist(input.checked);
-				sendMessageToActiveTabs({ action: "toggleTransparency", enabled: extensionSettings.value?.enableWhitelist ? input.checked : !input.checked });
-				break;
-			case "site-specific-settings":
-				await toggleSiteSpecificSettings(input.checked);
-				sendMessageToActiveTabs({ action: "toggleSiteSpecificSettings", value: input.checked });
-				break;
-			case "glass-theme":
-				if (extensionSettings.value) {
-					extensionSettings.value.glassTheme = input.value as "auto" | "dark" | "light";
-					extensionSettings.value.glassThemeV2 = true;
-				}
-				break;
-		}
-
-		saveSettings(toRaw(extensionSettings.value));
-	}, 500);
-};
-
-const toggleDomainBlacklist = async (enabled: boolean) => {
-	const domain = await getActivePageDomain();
-	if (!domain) return false;
-
-	const indexOfDomain = extensionSettings.value?.blacklistedDomains.indexOf(domain);
-	if (indexOfDomain === undefined) return false;
-
-	if (enabled) {
-		indexOfDomain === -1 && extensionSettings.value?.blacklistedDomains.push(domain);
-	} else {
-		extensionSettings.value?.blacklistedDomains.splice(indexOfDomain, 1);
-	}
-};
-
-const toggleSiteSpecificSettings = async (enabled: boolean) => {
-	if (!extensionSettings.value) return false;
-
-	const domain = await getActivePageDomain();
-	if (!domain) return false;
-
-	const indexOfDomain = extensionSettings.value.siteSpecificSettings.findIndex((setting) => setting.domain === domain);
-	if (indexOfDomain === -1) {
-		const newEntry: SiteSpecificSetting = {
-			domain,
-			enabled,
-			customStyles: "",
-			backgroundSelectors: [],
-		};
-		siteSpecificSettings.value = newEntry;
-		extensionSettings.value.siteSpecificSettings.push(newEntry);
-	} else if (indexOfDomain >= 0) {
-		if (siteSpecificSettings.value) siteSpecificSettings.value.enabled = enabled;
-		extensionSettings.value.siteSpecificSettings[indexOfDomain].enabled = enabled;
-	}
-
-	saveSettings(toRaw(extensionSettings.value));
-	sendMessageToDomainTabs(domain, { action: "toggleSiteSpecificSettings", value: enabled });
-};
-
-const saveCustomStyles = (value: string) => {
-	if (customStylesSavingDebounce) clearTimeout(customStylesSavingDebounce);
-
-	customStylesSavingDebounce = setTimeout(() => {
-		const stylesheet = new CSSStyleSheet();
-		stylesheet.replace(value).then(() => {
-			if (!extensionSettings.value) return;
-			const domainIndex = extensionSettings.value.siteSpecificSettings.findIndex((setting) => setting.domain === currentDomain.value);
-			if (domainIndex >= 0) {
-				extensionSettings.value.siteSpecificSettings[domainIndex].customStyles = value;
-				saveSettings(toRaw(extensionSettings.value));
-				sendMessageToDomainTabs(currentDomain.value ?? "", { action: "changeCustomStyles", value });
-			}
-		});
-	}, 1000);
-};
-
-const toggleSupportedWebsite = (website: SupportedWebsite) => {
-	if (!extensionSettings.value) return;
-
-	const toggledWebsiteIndex = extensionSettings.value.disabledWebsites.findIndex((site) => site.name === website.name);
-	const isCurrentlyActive = toggledWebsiteIndex === -1;
-	const rawWebsite = toRaw(website);
-	if (isCurrentlyActive) {
-		extensionSettings.value.disabledWebsites.push(rawWebsite);
-	} else {
-		extensionSettings.value.disabledWebsites.splice(toggledWebsiteIndex, 1);
-	}
-
-	saveSettings(toRaw(extensionSettings.value));
-};
-
-const enableWebInspector = () => {
-	sendMessageToActiveTabs({ action: "toggleInspector", enabled: true });
-	window.close();
-};
-
-// prefilled GitHub issue form (origin only: paths can carry private ids); the user reviews it before submitting
+// prefilled GitHub form (origin only: paths can carry private ids); nothing is sent until the user sends it there
 const openIssue = () => {
-	if (!currentUrl.value) return;
-	const u = new URL(currentUrl.value);
-	const s = extensionSettings.value;
-	browser.tabs.create({
-		url: issueUrl(currentSupported.value ? "site-bug" : "site-request", { host: u.hostname, url: u.origin, version: manifest.version, theme: s?.glassThemeV2 ? s.glassTheme : "auto", opacity: s?.glassOpacity }),
-	});
+	if (!url.value) return;
+	const u = new URL(url.value);
+	const kind = style.value ? "site-bug" : "site-request";
+	browser.tabs.create({ url: issueUrl(kind, { host: u.hostname, url: u.origin, version, theme: mode.value, opacity: settings.value?.glassOpacity }) });
 	window.close();
 };
-
-const openSettingsPage = () => {
-	browser.runtime.openOptionsPage();
-};
+const openSettings = () => browser.runtime.openOptionsPage();
 </script>
 
 <template>
-  <div class="popup" v-if="extensionSettings">
+  <div class="popup" v-if="settings">
     <header>
-      <h1>{{ manifest.name }}</h1>
-      <button type="button" class="toggle" role="switch" aria-label="Glass everywhere" :aria-checked="glassOn" :class="{active: glassOn}" @click="setGlass(!glassOn)"></button>
+      <h1>Glass Mode</h1>
+      <button type="button" class="toggle" role="switch" aria-label="Glass everywhere" :aria-checked="glassOn" :class="{active: glassOn}" @click="save({ glassEnabled: !glassOn })"></button>
     </header>
-    <p class="status">{{ status }}</p>
 
-    <section class="card" :class="{disabled: !glassOn}">
-      <label class="row" for="glass-opacity"><span>Opacity</span><output>{{ extensionSettings.glassOpacity ?? DEFAULT_SETTINGS.glassOpacity }}%</output></label>
-      <input id="glass-opacity" type="range" min="10" max="90" step="5" name="glass-opacity" v-model.number="extensionSettings.glassOpacity" @input="changeSetting">
-      <fieldset class="segments">
-        <legend>Mode</legend>
-        <label v-for="m in MODES" :key="m.value">
-          <input type="radio" name="glass-theme" :value="m.value" :checked="(extensionSettings.glassThemeV2 ? extensionSettings.glassTheme : 'auto') === m.value" @input="changeSetting">
-          <span>{{ m.label }}</span>
-        </label>
-      </fieldset>
-      <div class="row" v-if="host && (siteStyle || extensionSettings.enableTransparency)">
-        <span class="host">On {{ host }}</span>
-        <button type="button" class="toggle" role="switch" :aria-label="`Glass on ${host}`" :aria-checked="siteOn" :class="{active: siteOn}" :disabled="!glassOn" @click="setSite(!siteOn)"></button>
-      </div>
-    </section>
+    <p v-if="!glassOn" class="note">Off everywhere. Pages look as in any browser.</p>
+    <template v-else>
+      <section v-if="host" class="site">
+        <div class="row">
+          <h2 :title="host">{{ site }}</h2>
+          <button v-if="style || (auto && !canRemove)" type="button" class="toggle" role="switch" :aria-label="`Glass on ${site}`" :aria-checked="siteOn" :class="{active: siteOn}" @click="setSite(!siteOn)"></button>
+        </div>
 
-    <button type="button" class="action" v-if="currentUrl?.startsWith('http')" @click="openIssue">{{ currentSupported ? "Report a problem on this site" : "Request this site" }}</button>
-
-    <details>
-      <summary>More</summary>
-      <form class="more">
-        <label class="check">
-          <input type="checkbox" name="enable-transparency" v-model="extensionSettings.enableTransparency" @input="changeSetting">
-          Auto glass on sites without a style (beta)
-        </label>
-        <template v-if="extensionSettings.enableTransparency">
-          <label class="check nested">
-            <input type="checkbox" name="enable-whitelist" v-model="extensionSettings.enableWhitelist" @input="changeSetting">
-            Only on sites I switch on
-          </label>
-          <label class="check nested">
-            <input type="checkbox" name="blacklist-domain" :checked="domainDisabled" @input="changeSetting">
-            {{ extensionSettings.enableWhitelist ? "Enable for this site" : "Disable for this site" }}
-          </label>
+        <template v-if="!style && live(job)">
+          <p class="note" role="status">{{ jobLine(job!, add.jobs) }}</p>
+          <div class="bar" :class="{waiting: job!.state === 'queued'}"></div>
+          <p class="note small">{{ job!.state === "running" ? `${ago(job!.started, Date.now())}. ` : "" }}You can close this and keep browsing.</p>
+          <button type="button" class="action" @click="tell('cancelSite')">Cancel</button>
         </template>
-        <label class="check">
-          <input type="checkbox" name="site-specific-settings" :checked="siteSpecificSettings.enabled" @input="changeSetting">
-          Custom settings for this site
-        </label>
-        <template v-if="siteSpecificSettings.enabled">
-          <button type="button" class="link" @click="enableWebInspector()">Pick backgrounds to hide</button>
-          <label class="sub">Custom styles</label>
-          <Codemirror
-            v-model="siteSpecificSettings.customStyles"
-            :indentWithTab="true"
-            :tabSize="2"
-            :extensions="[css(), oneDark]"
-            @change="saveCustomStyles"
-          />
+        <template v-else-if="!style && job?.state === 'failed' && !auto">
+          <p class="note" role="status">Not added. {{ failLine(job) }}</p>
+          <button v-if="job.reason !== 'elsewhere' && job.reason !== 'private'" type="button" class="action" @click="addSite">Try again</button>
+          <button type="button" class="link" @click="setAuto(true)">Use untested auto glass</button>
         </template>
-      </form>
-      <p class="hint">In any window: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> <kbd>↓</kbd> opacity, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> mode</p>
-      <h2>Site styles</h2>
-      <ul class="sites">
-        <li v-for="website in sortedWebsites" :key="website.name" class="row">
-          <span class="site"><img :src="website.favicon" alt="" role="presentation">{{ website.name }}</span>
-          <button type="button" class="toggle" role="switch" :aria-label="website.name" :aria-checked="!isStyleOff(website)" :class="{active: !isStyleOff(website)}" @click="toggleSupportedWebsite(website)"></button>
-        </li>
-      </ul>
-      <footer>
-        <button type="button" class="link" @click="openSettingsPage">All settings</button>
-        <a :href="`https://github.com/${REPO}`">GitHub</a>
-        <span class="version">{{ manifest.version }}</span>
-      </footer>
-    </details>
+        <template v-else>
+          <p class="note" role="status">{{ status }}</p>
+          <template v-if="!style && !auto && siteOn">
+            <button v-if="origin" type="button" class="action primary" @click="addSite">Add this site</button>
+            <p v-if="trouble" class="note small" role="alert">The helper on this computer did not answer. Pressing again turns on untested auto glass.</p>
+            <p v-else class="note small">{{ origin ? (helper ? "Builds a style on this computer and tests it, while you browse." : "Turns on auto glass here at once.") : "This page can't be added. It is private, or the browser protects it." }}</p>
+          </template>
+          <button v-if="auto && origin && helper" type="button" class="action" @click="addSite">Build a tested style</button>
+          <button v-else-if="auto" type="button" class="link" @click="openIssue">Ask for a tested style on GitHub</button>
+          <button v-if="canRemove" type="button" class="link" @click="removeSite">Remove from Glass Mode</button>
+        </template>
+      </section>
+      <p v-else class="note">Glass works on web pages.</p>
+
+      <section class="look">
+        <label class="row" for="glass-opacity"><span>Opacity</span><output>{{ settings.glassOpacity }}%</output></label>
+        <input id="glass-opacity" type="range" min="10" max="90" step="5" name="glass-opacity" :value="settings.glassOpacity" @input="setOpacity(Number(($event.target as HTMLInputElement).value))">
+        <fieldset class="segments">
+          <legend>Mode</legend>
+          <label v-for="m in MODES" :key="m.value">
+            <input type="radio" name="glass-theme" :value="m.value" :checked="mode === m.value" @change="setMode(m.value)">
+            <span>{{ m.label }}</span>
+          </label>
+        </fieldset>
+      </section>
+    </template>
+
+    <footer>
+      <button type="button" class="link" @click="openSettings">Settings</button>
+      <button v-if="style" type="button" class="link" @click="openIssue">Report a problem</button>
+    </footer>
   </div>
 </template>

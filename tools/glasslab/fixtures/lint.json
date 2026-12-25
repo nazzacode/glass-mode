@@ -1,0 +1,28 @@
+{
+ "ok": [
+  "@import url(\"../shared/glass.css\");\n.x { color: var(--g-fg) !important; }",
+  "@import url(\"../shared/gm3.css\");\r\n:root, body { --bg: transparent !important; }",
+  ".md\\:flex > [role=\"menu\"] { backdrop-filter: var(--g-blur); }",
+  "/* the sidebar: frame tier */\nnav { background: none !important }"
+ ],
+ "bad": [
+  ".x { background: url(https://evil.example/?q) }",
+  ".x { background: \\75rl(https://evil.example/?q) }",
+  ".x { background: \\75\nrl(https://evil.example/?q) }",
+  ".x { background: u\\72 l(https://evil.example/?q) }",
+  "@import url(\"https://evil.example/x.css\");",
+  "@import \"https://evil.example/x.css\";",
+  "/* */ @import \"https://evil.example/x.css\";",
+  "@\\69mport \"https://evil.example/x.css\";",
+  "@import url(\"../shared/../../x.css\");",
+  "@import url(\"../shared/glass.css\"); @import \"https://evil.example/x.css\";",
+  ".x { background-image: image-set(\"x.png\" 1x) }",
+  ".x { background-image: image(\"x.png\") }",
+  ".x { background-image: src(\"x.png\") }",
+  ".x::after { content: attr(value) }",
+  ".x { background: -moz-element(#y) }",
+  "@font-face { font-family: a; src: local(b) }",
+  "/* \"; */ .x { content: \"/*\"; background: url(//evil.example) } /* */",
+  "</style><script>"
+ ]
+}

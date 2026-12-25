@@ -4,6 +4,8 @@ import { type GlassTheme, OPACITY, clampOpacity, glassOff, hudText, serial, step
 import { sendMessageToAllTabs } from "../shared/MessageHelper";
 import { BROWSER_STORAGE_KEY, loadSettings } from "../shared/StorageHelper";
 import { DEFAULT_SETTINGS } from "../shared/Constants";
+import { userHost } from "../shared/AddSite";
+import { addSite, cancelSite, connect, insertUserStyle, removeSite, removeUserStyle } from "./addSite";
 
 declare const browser: Browser;
 
@@ -49,14 +51,29 @@ browser.runtime.onMessage.addListener((message: Message, sender: Runtime.Message
 		case "glassSet": // panel
 			return glassChange({ c: (message.value ?? {}) as GlassChange, host });
 
+		// add a site: from the popup and the settings page only, never from a web page
+		case "addSite":
+			return fromPage ? undefined : addSite(message.value as string);
+		case "cancelSite":
+			return fromPage ? undefined : cancelSite(message.value as string);
+		case "removeSite":
+			return fromPage ? undefined : removeSite(message.value as string);
+		case "connectHelper":
+			return fromPage ? undefined : connect();
+
 		case "insertStyles": {
 			if (fromPage && tabId === undefined) return Promise.resolve({ noTab: true });
+			if (fromPage && tabId !== undefined && message.filePath && userHost(message.filePath)) return insertUserStyle(tabId, sender.frameId, message.filePath);
 			if (fromPage && tabId !== undefined) return browser.tabs.insertCSS(tabId, { file: message.filePath, frameId: sender.frameId }).then(() => ({ ok: true }));
 			applyStyles(message.filePath, message.domains);
 			break;
 		}
 
 		case "removeStyles": {
+			if (message.filePath && userHost(message.filePath)) {
+				if (fromPage && tabId !== undefined) removeUserStyle(tabId, sender.frameId, message.filePath);
+				break;
+			}
 			if (fromPage && tabId !== undefined) browser.tabs.removeCSS(tabId, { file: message.filePath, frameId: sender.frameId });
 			else if (!fromPage) removeStyles(message.filePath);
 			break;

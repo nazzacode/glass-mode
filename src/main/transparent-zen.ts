@@ -1,6 +1,6 @@
 import { insertStyles, removeStyles } from "./modules/Styles";
 import { showHud } from "./modules/Hud";
-import { type GlassTheme, clampOpacity, glassOff, issueUrl } from "../shared/Glass"; // values stored before the 5 % grid (43) snap to it
+import { type GlassTheme, autoAllowed, clampOpacity, glassOff, issueUrl } from "../shared/Glass"; // values stored before the 5 % grid (43) snap to it
 import { panelMode, togglePanel } from "./modules/Panel";
 
 type GlassReply = { theme: GlassTheme; opacity: number; text: string; enabled: boolean; siteOff: boolean };
@@ -9,6 +9,7 @@ import { toRgba } from "./modules/color";
 import { restyled, setGuard } from "./modules/guard/guard";
 import { mark, setGlass, setProp, unmark } from "./modules/RootMarks";
 import { siteFor } from "../shared/Registry";
+import { SITES_KEY, type UserSite, withUserSites } from "../shared/AddSite";
 import type { Browser } from "webextension-polyfill-ts";
 import type { ContentScripts, SupportedWebsite } from "../types/ContentScripts";
 import type { ExtensionSettings, SiteSpecificSetting } from "../types/ExtensionSettings";
@@ -81,8 +82,9 @@ class TransparentZen {
 	}
 
 	private async boot(): Promise<void> {
-		const [sites, settings] = await Promise.all([this.registry(), browser.storage.local.get("transparentZenSettings")]);
-		this.sites = sites;
+		const [bundled, settings] = await Promise.all([this.registry(), browser.storage.local.get(["transparentZenSettings", SITES_KEY])]);
+		this.bundled = bundled;
+		this.sites = withUserSites([], bundled, (settings[SITES_KEY] as Array<UserSite>) ?? []);
 		this.transparentZenSettings = (settings as ExtensionSettings).transparentZenSettings;
 		// every page listens, styled or not, on or off: the popup must reach a page to switch it back on
 		this.initBrowserEvents();
@@ -98,7 +100,8 @@ class TransparentZen {
 		this.initSiteSpecificSettings();
 	}
 
-	private sites: Array<SupportedWebsite> = [];
+	private bundled: Array<SupportedWebsite> = [];
+	private sites: Array<SupportedWebsite> = []; // bundled + added on this computer
 
 	private async registry(): Promise<Array<SupportedWebsite>> {
 		const response = await fetch(browser.runtime.getURL("data/ContentScripts.json"));
@@ -200,6 +203,11 @@ class TransparentZen {
 		// every switch (off everywhere / on this site, site-style list, auto glass + its lists) follows storage — one
 		// source of truth for every tab in every window; popup and panel only write settings
 		browser.storage.onChanged.addListener((changes) => {
+			if (changes[SITES_KEY]) {
+				// a site was added or removed: this page turns to glass, or back, where it stands
+				this.sites = withUserSites(this.sites, this.bundled, (changes[SITES_KEY].newValue as Array<UserSite>) ?? []);
+				this.route();
+			}
 			this.follow(changes.transparentZenSettings?.newValue as ExtensionSettings["transparentZenSettings"] | undefined);
 		});
 		browser.runtime.onMessage.addListener((request: Message) => {
@@ -333,7 +341,7 @@ class TransparentZen {
 			const listedOff = (s?.disabledWebsites ?? []).some((w) => w.name === this.siteStyle?.name);
 			this.setSiteStyle(!off && !listedOff);
 		} else {
-			this.setAuto(!off && this.autoAllowed());
+			this.setAuto(!off && autoAllowed(s, window.location.hostname));
 		}
 		this.setOpaque(!this.siteStyleOn && !this.autoOn);
 		// readable layers wherever there is glass (a page may also bring glass.css itself: the site's demos, lab fixtures)
@@ -371,14 +379,7 @@ class TransparentZen {
 		window.addEventListener("load", check, { once: true });
 	}
 
-	// auto glass (sites without a style): global switch + per-domain black/whitelist, as upstream's dynamic mode
-	private autoAllowed(): boolean {
-		const s = this.transparentZenSettings;
-		if (!s?.enableTransparency) return false;
-		const listed = (s.blacklistedDomains ?? []).includes(window.location.hostname);
-		return s.enableWhitelist ? listed : !listed;
-	}
-
+	// auto glass (sites without a style): shared/Glass.ts autoAllowed says where
 	private setAuto(on: boolean): void {
 		if (on === this.autoOn) return;
 		this.autoOn = on;

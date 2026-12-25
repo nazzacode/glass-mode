@@ -60,11 +60,14 @@ nix-shell                                   # node + python deps (or let ./glass
 ./glasslab add "Linear" https://linear.app/team/inbox --agent    # + agent loop on the failures
 ```
 
-`add` = `new-site` (below) → build → `test` (screens + hidden UI) → `~/.cache/glasslab/add/<site>/report.md` (what to fix,
-worst first). With `--agent`, an LLM (`GLASSLAB_AGENT`, default Claude Code) edits **only** the site's CSS from a fixed
-prompt (these rules + current CSS + report); every round is re-tested and kept only if the score improves, else reverted,
-and anything else it touched is restored. Deterministic core, monotone loop. CI does the same for public pages when a
-maintainer labels a site request `add-site` (`.github/workflows/add-site.yml` → pull request).
+`add` = one job (`job.py`): look at three pages of the site in both themes → first style → test pages, menus, scroll and hover →
+with `--agent`, an LLM (`GLASSLAB_AGENT`, default Claude Code) edits **only** the site's CSS from a fixed prompt (rules + what
+paints the site + report); every round is re-tested and kept only if the score improves, else reverted → up to four more pages.
+Then style, registry entry (last) and screens go into the repo; report and pictures: `~/.cache/glasslab/add/<site>/`.
+Tested as people see it: dark glass on the site's dark theme, light on light. Beyond the suite's shares, one unreadable label or
+one see-through layer fails a page. The browser's add button runs the same job outside the repo: [ADD-A-SITE.md](ADD-A-SITE.md);
+`./glasslab adopt DIR NAME` brings a finished one in. CI does the same for public pages when a maintainer labels a site request
+`add-site` (`.github/workflows/add-site.yml` → pull request).
 
 `new-site` opens the page headless, signed out (`GLASSLAB_LOGINS=zen`: with a copy of your Zen logins, never Google's), then:
 

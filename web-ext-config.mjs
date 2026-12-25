@@ -25,6 +25,7 @@ export default {
 		// not the extension: website, test lab, docs, web-app installer, dev files, source maps
 		"site/",
 		"tools/",
+		"nix/",
 		"docs/",
 		"webapp/",
 		"glasslab",

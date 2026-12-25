@@ -2,7 +2,7 @@
 
 Installed copies update themselves within a day (about:addons → Check for Updates: now).
 
-## Next
+## 1.1.0
 
 **The popup is made of the glass it controls.** Same colours as the pages, no blue; it follows light and dark and shows the
 level as you drag. Switching glass off no longer folds it up. The panel on Alt+Shift+G matches.

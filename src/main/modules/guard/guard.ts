@@ -121,6 +121,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 	const own = home && home !== document.body && share(home.getBoundingClientRect()) < 0.5 ? home : layer;
 	const wide = w > innerWidth / 2; // on a scrolled page whatever is under a top bar now, letters pass there next
 	measuredAt.set(layer, performance.now());
+	const fade = layer.getAnimations().length ? 1 : Number(style.opacity); // see-through by design (Bootstrap tooltips: .9), unless it is still arriving
 	const letters: Element[] = [];
 	const bad: { top: Element; panes: Element[]; through: number }[] = [];
 	const grounds: number[] = []; // how well letters stand out from what is painted right under them
@@ -132,7 +133,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 			const k = stack.findIndex((e) => inside(layer, e));
 			const at = k < 0 ? (style.pointerEvents === "none" ? 0 : -1) : k; // tooltips let the pointer through: not in the stack
 			if (at < 0) continue;
-			let clear = k < 0 ? 1 - look(layer).alpha : 1;
+			let clear = k < 0 ? 1 - look(layer).alpha * fade : 1;
 			const panes: Element[] = [];
 			let letter: Rgb | null = null;
 			let ground: Rgb = [0, 0, 0]; // colours met so far, weighted by how much of each shows
@@ -151,7 +152,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 				if (mine && l.pane) panes.push(e); // last one = the outermost pane at this point
 				if (l.alpha > 0 && !l.color) letter = null; // on a picture: can't tell
 				if (l.color) ground = ground.map((v, n) => v + clear * l.alpha * (l.color as Rgb)[n]) as Rgb;
-				clear *= 1 - l.alpha;
+				clear *= 1 - (mine ? l.alpha * fade : l.alpha);
 				if (clear < 0.15 && letter) {
 					grounds.push(apca(letter, ground.map((v) => v / (1 - clear)) as Rgb));
 					letter = null;
@@ -185,7 +186,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 		}
 		if (!(pane instanceof HTMLElement) || found.has(pane) || pane === document.body || share(pane.getBoundingClientRect()) > PAGE_SHARE) continue;
 		const blur = blurOf(pane);
-		const mark = judge({ through: b.through, blurred: blur.has, canBlur: blur.can && !(kind === "bar" && holdsFixed(pane)), kind });
+		const mark = judge({ through: b.through - (1 - fade), blurred: blur.has, canBlur: blur.can && !(kind === "bar" && holdsFixed(pane)), kind });
 		if (mark) found.set(pane, { pane, mark });
 	}
 	return [...found.values()];

@@ -108,7 +108,3 @@ export const inkFor = (rank: number, surface: Tier | "page", px: number): number
 	const r = surface === "page" || surface === "clear" || surface === "chrome" ? Math.max(1, rank - 1) : rank;
 	return r === 3 && px < 24 ? 2 : r;
 };
-
-/** text characters by what's under them: no pane (page/frame) vs a pane. Mostly paneless = a content-first page (docs,
- *  articles, feeds) → body takes the content tint, as hand-made content-first site styles do (--g-body) */
-export const contentFirst = (chars: { page: number; pane: number }): boolean => chars.page > 0 && chars.page >= chars.pane;

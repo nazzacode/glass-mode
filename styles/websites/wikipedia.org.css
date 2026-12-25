@@ -146,3 +146,9 @@
 :root[data-tz-glass="dark"] .mw-parser-output img.mw-file-element:not(.skin-invert) {
 	background-color: var(--g-paper);
 }
+
+/* donation banner: the note beside the amounts keeps the light theme's ink */
+.frb-amount-suggest,
+.frb-amount-suggest * {
+	color: var(--g-fg-2) !important;
+}

@@ -7,7 +7,8 @@
 /* the tint lives on the root (= the whole canvas), not on <body>'s box: many pages have a narrow centred body, and bars
    or banners classified "clear" (frame) must still have the frame tint under them */
 :root.tz-auto.tz-initialized:not(#tz-glass):not(#tz-g2):not(#tz-g3) {
-	background: var(--g-body, var(--g-frame)) !important;
+	background: var(--g-content-abs) !important; /* content tier everywhere: thin greys and line icons hold over a black wallpaper */
+	color-scheme: var(--tz-scheme) !important;
 }
 :root.tz-auto.tz-initialized:not(#tz-glass):not(#tz-g2):not(#tz-g3) body {
 	background: transparent !important;

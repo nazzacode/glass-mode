@@ -4,7 +4,7 @@
 // the site made it, it steps down: full → tint (page background only) → native (nothing).
 import { toRgba } from "../color";
 import { dropProp, mark, setProp, unmark } from "../RootMarks";
-import { type Rgb, type Rgba, type Side, type Tier, apca, classify, contentFirst, foreignInk, inkFor, inkRanks, neutral, pageBase, statusInk } from "./classify";
+import { type Rgb, type Rgba, type Side, type Tier, apca, classify, foreignInk, inkFor, inkRanks, neutral, pageBase, statusInk } from "./classify";
 
 const SKIP = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "TEMPLATE", "IMG", "VIDEO", "CANVAS", "IFRAME", "SVG", "PICTURE", "svg"]);
 const POPUP = "dialog, [popover], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [role=tooltip]";
@@ -51,7 +51,6 @@ export class AutoGlass {
 	private inks = new Map<string, string>(); // site text colour → ink
 	private queue = new Set<Element>();
 	private walked = 0; // elements walked by the last flush (lab: tzAutoWalked)
-	private chars = { page: 0, pane: 0 }; // text characters without / with a pane under them (first pass)
 	private observer?: MutationObserver;
 
 	start(): number {
@@ -60,7 +59,7 @@ export class AutoGlass {
 		this.level = "full";
 		this.readPage();
 		mark("tz-initialized", "tz-auto");
-		this.pass();
+		this.process(document.body);
 		// UI shown by stylesheet/animation changes produces no mutation (cookie banners, lazy panels) → two cheap re-scans,
 		// each followed by a look at the result
 		this.timers = [400, 1500, 4000].map((ms) => setTimeout(() => this.observer && this.review(ms > 400), ms));
@@ -99,6 +98,7 @@ export class AutoGlass {
 		probe.style.cssText = "position:fixed;left:-9px;width:1px;height:1px;background:Canvas";
 		const canvas = (toRgba(getComputedStyle(probe).backgroundColor)?.[0] ?? 255) < 128 ? "dark" : "light";
 		probe.remove();
+		setProp("--tz-scheme", canvas); // the site's own: form controls and unstyled text were designed for it
 		const seen: (Rgba | null)[] = [];
 		for (let i = 1; i <= 7; i++)
 			for (let j = 1; j <= 7; j++) {
@@ -127,12 +127,6 @@ export class AutoGlass {
 		return null;
 	}
 
-	private pass(): void {
-		this.chars = { page: 0, pane: 0 };
-		this.process(document.body);
-		if (contentFirst(this.chars)) setProp("--g-body", "var(--g-content-abs)");
-	}
-
 	private themeTimer?: ReturnType<typeof setTimeout>;
 	private themed(): void {
 		clearTimeout(this.themeTimer);
@@ -144,7 +138,7 @@ export class AutoGlass {
 			if (was === this.side) return;
 			this.clear();
 			this.inks.clear();
-			if (this.level === "full") this.pass();
+			this.process(document.body);
 			this.observer.takeRecords();
 		}, 300);
 	}
@@ -160,7 +154,6 @@ export class AutoGlass {
 	private step(level: Level): void {
 		this.level = level;
 		this.clear();
-		dropProp("--g-body");
 		if (level === "tint") mark("tz-tint");
 		else unmark("tz-tint", "tz-auto");
 		document.documentElement.dataset.tzAuto = level;
@@ -190,7 +183,7 @@ export class AutoGlass {
 			if (at < 0) continue; // under something else
 			let picture = false;
 			let before: Rgb = this.base;
-			let after: Rgb = mix(tint, this.level === "tint" ? 0.92 : 0.8, walls[0]);
+			let after: Rgb = mix(tint, this.level === "tint" ? 0.92 : 0.86, walls[0]);
 			for (const e of stack.slice(at).reverse()) {
 				if (!(e instanceof HTMLElement) || e === document.documentElement || e === document.body) continue;
 				const s = getComputedStyle(e);
@@ -215,7 +208,7 @@ export class AutoGlass {
 		this.observer = undefined;
 		this.timers.forEach(clearTimeout);
 		unmark("tz-auto", "tz-tint");
-		dropProp("--g-body");
+		dropProp("--tz-scheme");
 		this.clear();
 	}
 
@@ -307,7 +300,6 @@ export class AutoGlass {
 	private ink(el: HTMLElement, cs: CSSStyleDeclaration, keep: boolean, surface: Tier | "page"): void {
 		const text = [...el.childNodes].reduce((n, c) => n + (c.nodeType === 3 ? (c.textContent?.trim().length ?? 0) : 0), 0);
 		if (keep || !text) return;
-		this.chars[surface === "page" || surface === "clear" ? "page" : "pane"] += text;
 		const fresh = el.dataset.tzFg === undefined || el.dataset.tzFgSig !== sig(el);
 		const key = fresh ? siteValue(el, "tzInk", () => getComputedStyle(el).color) : (el.dataset.tzFg as string);
 		el.dataset.tzFg = key;

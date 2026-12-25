@@ -25,7 +25,8 @@ SCROLL = """(y => { const big = [document.scrollingElement, ...document.querySel
 
 
 def bad(l):
-    return l["through"] > (THROUGH_BLUR if l["blur"] else THROUGH)
+    """the layer's own opacity is the site's design: it isn't held against the pane"""
+    return l["through"] - l["fade"] > (THROUGH_BLUR if l["blur"] else THROUGH) + 0.01
 
 
 def sites(src):

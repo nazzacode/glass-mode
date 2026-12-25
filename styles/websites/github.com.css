@@ -190,3 +190,9 @@ body {
 	background-color: transparent !important;
 	text-decoration: wavy underline var(--g-orange);
 }
+
+/* signed-out header: "Sign up" writes in the page's background colour, which is clear glass here */
+a[class*="Primer_Brand__Button-module__Button--primary"],
+a[class*="Primer_Brand__Button-module__Button--primary"] * {
+	color: rgb(var(--g-rgb)) !important;
+}

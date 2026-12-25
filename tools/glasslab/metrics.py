@@ -67,10 +67,10 @@ def pixel_contrast(y, rect):
     return 0.0 if v < 0.1 else (v - 0.027) * 100
 
 
-def legible(boxes, native, black, white, bounds, still=None, floor=60, big=45, keep=0.8, seen=35):
+def legible(boxes, native, black, white, bounds, still=None, floor=60, big=45, icon=40, keep=0.8, seen=35):
     """what could be read on the native page and still can on glass, from pixels alone: → {text, marks, lost}. A box counts when
     the native render shows it (≥ `seen`) and it holds still (`still` = the native page again, later); it passes at ≥ `floor`
-    (`big` for large type) or ≥ `keep` of native, over the darkest and brightest wallpaper"""
+    (`big` for large type, `icon` for line art) or ≥ `keep` of native, over the darkest and brightest wallpaper"""
     a = alpha_map(black, white)[..., None]
     B = np.asarray(black.convert("RGB"), dtype=np.float32)
     was, now = lightness(native.convert("RGB")), [lightness(B + (1 - a) * np.array(b, dtype=np.float32)) for b in bounds]
@@ -82,7 +82,8 @@ def legible(boxes, native, black, white, bounds, still=None, floor=60, big=45, k
             continue
         g = min(pixel_contrast(y, b["rect"]) for y in now)
         tot[b["kind"]] += b["n"]
-        if g >= min(big if b["rect"][3] >= 26 else floor, n * keep):
+        least = icon if b["kind"] == "mark" else big if b["rect"][3] >= 26 else floor
+        if g >= min(least, n * keep):
             got[b["kind"]] += b["n"]
         else:
             lost.append({"sel": b["sel"], "t": b["t"], "kind": b["kind"], "n": b["n"], "native": round(n), "glass": round(g), "rect": b["rect"]})

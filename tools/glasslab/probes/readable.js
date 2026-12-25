@@ -42,7 +42,7 @@
     let paint = worst.top; // blur sits on the painted panel or on any wrapper up to the layer
     let blur = false; for (let x = paint; x && !blur; x = x === e ? null : up(x)) blur = getComputedStyle(x).backdropFilter !== 'none' && frosted(x);
     blur = blur || frosted(e);
-    out.push({ sel: path(e), label: label(e), kind, rect: rectOf(e), through: +worst.clear.toFixed(2), blur, under: worst.under, n });
+    out.push({ fade: +(1 - opacity(e)).toFixed(2), sel: path(e), label: label(e), kind, rect: rectOf(e), through: +worst.clear.toFixed(2), blur, under: worst.under, n });
   }
   return JSON.stringify(out);
 })

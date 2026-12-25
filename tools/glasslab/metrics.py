@@ -12,7 +12,7 @@ CLEAR = 0.97            # a pixel counts as glass (desktop shows through) below 
 
 # bot checks and block pages: what was measured isn't the site. A pass here would ship a style for a page nobody saw
 WALL_TITLE = re.compile(r"^(just a moment|attention required|access denied|verify you are human|are you a robot|pardon our interruption)", re.I)
-WALL_TEXT = re.compile(r"performing security verification|verifying you are human|checking your browser|verify you are human", re.I)
+WALL_TEXT = re.compile(r"performing security verification|verifying you are human|checking your browser|(verify|confirm) you are human|rate limit exceeded", re.I)
 
 
 def is_wall(title, marker=False, text=""):

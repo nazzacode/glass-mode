@@ -437,6 +437,7 @@ class TransparentZen {
 		if (theme) this.glassTheme = theme;
 		const resolve = () => {
 			setGlass(this.siteGlass ?? (this.glassTheme === "auto" ? (TransparentZen.lightScheme.matches ? "light" : "dark") : this.glassTheme));
+			restyled();
 		};
 		resolve();
 		TransparentZen.lightScheme.onchange = resolve;

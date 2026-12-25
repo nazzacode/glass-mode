@@ -1,10 +1,10 @@
 """Headless browser driver over WebDriver BiDi. Never touches the user's session or focus.
 
-GLASSLAB_BROWSER=zen (default): Zen Flatpak, throwaway profile inside the sandbox, extension sideloaded unsigned, cookies
-  copied from the live Zen profile → logged-in pages.
+GLASSLAB_BROWSER=zen (default): Zen Flatpak, throwaway profile inside the sandbox, extension sideloaded unsigned.
 GLASSLAB_BROWSER=firefox: any Firefox ≥ 138 on PATH (or GLASSLAB_FIREFOX=path) — CI and contributors without Zen. Extension
-  installed as a temporary add-on over BiDi (unsigned OK); cookies from a Zen profile if one exists, else logged out.
-Same engine (Gecko), same CSS — results match except for login state."""
+  installed as a temporary add-on over BiDi (unsigned OK). Same engine (Gecko), same CSS.
+Signed out unless GLASSLAB_LOGINS is set: `zen` = a copy of the live Zen profile's logins, a directory = those kept there too
+(extra_logins). Never Google's: it ends a login it sees in several browsers at once (it did, 2026-12-25)."""
 import asyncio, fcntl, base64, configparser, contextlib, io, itertools, json, os, shutil, sqlite3, subprocess, time
 from pathlib import Path
 
@@ -68,9 +68,10 @@ def setup(xpi, scheme="dark", extra_prefs=None, also=()):
         shutil.copy(path, LAB / "extensions" / f"{ext_id}.xpi")
     prefs = {**PREFS, "ui.systemUsesDarkTheme": int(scheme == "dark"), **(extra_prefs or {})}  # the SITE's theme (prefers-color-scheme), not glass mode
     (LAB / "user.js").write_text("".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items()))
-    live = live_profile()
-    if live is None:
+    live = live_profile() if os.environ.get("GLASSLAB_LOGINS") else None
+    if live is None and os.environ.get("GLASSLAB_LOGINS"):
         print("glasslab: no Zen profile → logged-out pages", flush=True)
+    if live is None:
         return
     # live Zen holds an exclusive lock → copy raw db + WAL, then fold the WAL in on the copy
     for ext in ("", "-wal"):
@@ -79,17 +80,14 @@ def setup(xpi, scheme="dark", extra_prefs=None, also=()):
     if (LAB / "cookies.sqlite").exists():
         db = sqlite3.connect(LAB / "cookies.sqlite")
         db.execute("pragma wal_checkpoint(truncate)")
-        if not os.environ.get("GLASSLAB_GOOGLE"):
-            drop_google(db)
+        drop_google(db)
         db.close()
     site_storage(live)
     extra_logins()
 
 
 def drop_google(db):
-    """Google ends a login it sees in several browsers at once, and the lab's is a copy of the user's own (2026-12-25: a
-    four-port run signed it out) → signed-in Google screens only with GLASSLAB_GOOGLE=1, one port, nothing beside it.
-    Kept: the cookie-choice cookies (no login in them), or every page is "Before you continue" instead of the site"""
+    """kept: the cookie-choice cookies (no login in them), or every page is "Before you continue" instead of the site"""
     db.execute("delete from moz_cookies where name not in ('SOCS', 'CONSENT') and (host like '%.google.com' or "
                "host like '%.google.co.uk' or host like '%.youtube.com' or host in ('google.com', 'youtube.com'))")
     db.commit()
@@ -108,7 +106,7 @@ def site_storage(live):
     STORAGE_CACHE.mkdir(parents=True, exist_ok=True)
     lock = open(STORAGE_CACHE.with_suffix(".lock"), "w")
     fcntl.flock(lock, fcntl.LOCK_EX)  # labs on other ports share this cache: two syncs at once left half-copied logins
-    subprocess.run(["rsync", "-a", "--delete", "--max-size=50M", "--exclude=moz-extension*", "--exclude=/*/cache/",
+    subprocess.run(["rsync", "-a", "--delete", "--max-size=50M", "--exclude=moz-extension*", "--exclude=/*/cache/", "--exclude=*google*", "--exclude=*youtube*", "--delete-excluded",
                     f"{src}/", f"{STORAGE_CACHE}/"], check=False)
     (LAB / "storage").mkdir(exist_ok=True)
     subprocess.run(["cp", "-al", str(STORAGE_CACHE), str(LAB / "storage/default")], check=False)
@@ -118,7 +116,7 @@ def extra_logins():
     """GLASSLAB_LOGINS=dir: logins kept on another machine — dir holds a Zen profile's cookies.sqlite + storage/default/<origin>
     (apps that keep the session in IndexedDB/localStorage). Its cookies are merged over the live ones, its origins copied."""
     src = os.environ.get("GLASSLAB_LOGINS")
-    if not src:
+    if not src or src == "zen":
         return
     src = Path(src).expanduser()
     if (src / "cookies.sqlite").exists() and (LAB / "cookies.sqlite").exists():
@@ -128,7 +126,7 @@ def extra_logins():
         hosts = [h for (h,) in db.execute("select distinct host from x.moz_cookies")]
         db.executemany("delete from moz_cookies where host = ?", [(h,) for h in hosts])
         db.execute(f"insert into moz_cookies ({','.join(cols)}) select {','.join(cols)} from x.moz_cookies")
-        db.commit()
+        drop_google(db)
         db.close()
     for origin in (src / "storage/default").glob("*") if (src / "storage/default").exists() else []:
         shutil.copytree(origin, LAB / "storage/default" / origin.name, dirs_exist_ok=True)

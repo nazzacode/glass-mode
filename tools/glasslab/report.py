@@ -138,7 +138,7 @@ figcaption{{font-size:12px;color:var(--fg2);margin-top:4px}} .shot{{margin:22px 
 <div class="grid mood">{''.join(f'<div class="card"><a href="{u}"><img src="{local(run, i, u)}" alt=""></a><h3>{html.escape(t)}</h3>{html.escape(d)}</div>' for i, (t, u, d) in enumerate(MOOD))}</div>
 
 <h2>Test suite (scripts/glasslab.py)</h2>
-<div class="card">Each screen renders headless with your cookies, captured over pure black and white → exact per-pixel colour and alpha, composited offline onto your blurred live wallpapers.
+<div class="card">Each screen renders headless, captured over pure black and white → exact per-pixel colour and alpha, composited offline onto your blurred live wallpapers.
 <ul><li><b>Contrast</b>: APCA per text run, composited through its real paint stack over the darkest and brightest blurred-wallpaper patch (p5/p95 over all 22 wallpapers). Target: Lc 75 body, 60 labels, 45 large; never worse than the site's own native rendering. Pass ≥ 90% of characters.</li>
 <li><b>Surface unity</b>: topmost painted surface at a 20×14 grid must be a shared tier colour. Pass ≥ 90%.</li>
 <li><b>Text unity</b>: neutral text must be a shared foreground. Pass ≥ 85%.</li>

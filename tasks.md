@@ -6,7 +6,7 @@ Claim: `[/]` + `@<session> <date>`. Done → `[x]`, drop tag. Claims > 2 days wi
 Private notes (site list, launch kit): `launch/` (gitignored, local).
 
 ## Now
-- [/] Readable layers everywhere (runtime guard), auto glass on ordinary sites with a safe fallback, one-page architecture @glass 2026-12-25
+- [x] Readable layers everywhere (runtime guard), auto glass on ordinary sites with a safe fallback, one-page architecture: on branch `portfolio/glass`
 - [x] Reliability, desktop balance, coverage: on branch `portfolio/glass`, waiting for merge + release
 - [ ] Google screens (Gmail, Calendar, Drive, Gemini): not re-tested since 2026-12-25, the lab's copied login was ended by Google. Gemini's sidebar + menus are a new React island with solid rgb(31,31,31) panels; Drive: print sheet `.g-Yd`, tooltip; Calendar: `.gb_ed` tooltip. The lab never copies a Google login again: needs a test account or a look by hand
 - [/] Fix every fail from the strict full-suite run (2026-11-16) — see "Lab backlog" below @glass-backlog 2026-11-17
@@ -23,6 +23,7 @@ List: `launch/sites-to-add.md` (kept locally)
 
 ## Any site live
 - [ ] Run crawl with auto glass forced on covered sites → per-site auto-vs-handwritten gap table
+- [ ] X: sticky tab bar still see-through; Discord login: logo lost on light glass; Pocket Casts header fails in the lab only
 - [ ] Auto glass: faint line icons and small grey captions on light glass (MS Learn, itch.io, MDN code): 48 → 34 of contrast
 - [ ] Auto glass: pictures drawn by `background-image` keep their whole box as the site's; most shops end up nearly native
 - [ ] A/B auto vs opaque on uncovered sites → default on if it wins

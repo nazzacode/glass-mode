@@ -47,7 +47,9 @@ the renders, and Nathan's eye decides thickness, blur and defaults.
 
 ## Still open
 
-- Auto glass is off by default. The numbers and the proposal are in the CHANGELOG entry that last changed them.
+- Auto glass is off by default. Of 65 ordinary sites, signed out, 49 are readable in both themes (21 before; 2026-12-25). On
+  the 34 held-out ones 26 (9 before). It becomes the default at 95 % of a fresh held-out list, with no see-through layer.
+- What fails now is mostly faint line icons and small grey text on light glass. Pages made of pictures get little glass.
 - Apps behind a login are measured only through hand-made styles, with `GLASSLAB_LOGINS`.
 - Canvas apps and cross-origin frames can't be read, by the engine or the lab. They stay as the site made them.
 - Bot-walled sites can't be measured headless: `./glasslab corpus` replays pages recorded in daily use.

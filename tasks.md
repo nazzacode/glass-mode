@@ -23,7 +23,8 @@ List: `launch/sites-to-add.md` (kept locally)
 
 ## Any site live
 - [ ] Run crawl with auto glass forced on covered sites → per-site auto-vs-handwritten gap table
-- [ ] Autoglass: inline-style mutation pass (JS-painted panels), new top-layer roots classified within a frame
+- [ ] Auto glass: faint line icons and small grey captions on light glass (MS Learn, itch.io, MDN code): 48 → 34 of contrast
+- [ ] Auto glass: pictures drawn by `background-image` keep their whole box as the site's; most shops end up nearly native
 - [ ] A/B auto vs opaque on uncovered sites → default on if it wins
 
 ## Taste + launch (quality plan order)

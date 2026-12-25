@@ -4,6 +4,18 @@ Installed copies update themselves within a day (about:addons → Check for Upda
 
 ## Next
 
+Menus can always be read. A menu that opens inside a frosted bar can't blur the page behind it, so the page showed
+through its text. Glass Mode now checks every menu, dialog, tooltip and sticky bar as it appears, on every site with
+glass, and makes it frosted or solid enough.
+
+Automatic glass (off by default) is new underneath:
+
+- It keeps a light site light and a dark site dark. Turning them round hid headlines on pictures and dark logos.
+- It leaves brand colours, pictures and the text on them alone.
+- It reads its own result. If text got harder to read, it tints only the page background, or leaves the page as it was.
+
+GitHub's top menus, signed out, are no longer see-through, and its "Sign up" button has its label back.
+
 Glass now turns on when it should. Six causes of "sometimes it works" are fixed, each with a test:
 
 - A slow image or advert no longer holds the glass back until the whole page has finished loading.

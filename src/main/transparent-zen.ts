@@ -5,14 +5,15 @@ import { panelMode, togglePanel } from "./modules/Panel";
 
 type GlassReply = { theme: GlassTheme; opacity: number; text: string; enabled: boolean; siteOff: boolean };
 import { glassKey } from "./modules/GlassKeys";
-import { startFrost } from "./modules/Frost";
+import { toRgba } from "./modules/color";
+import { setGuard } from "./modules/guard/guard";
 import { mark, setGlass, setProp, unmark } from "./modules/RootMarks";
 import { siteFor } from "../shared/Registry";
 import type { Browser } from "webextension-polyfill-ts";
 import type { ContentScripts, SupportedWebsite } from "../types/ContentScripts";
 import type { ExtensionSettings, SiteSpecificSetting } from "../types/ExtensionSettings";
 import type { Message } from "../types/Message";
-import { AutoGlass, toRgba } from "./modules/autoglass/engine";
+import { AutoGlass } from "./modules/autoglass/engine";
 import { WebInspector } from "./modules/WebInspector";
 import "./transparent-zen.css";
 
@@ -67,7 +68,6 @@ class TransparentZen {
 		this.applyGlass(); // synchronous first pass (auto → prefers-color-scheme) → no dark flash on a light desktop
 		this.initLoadingScreen();
 		this.initGlassKeys();
-		startFrost();
 		this.boot().catch((error) => {
 			console.error("Glass Mode:", error);
 			this.removeLoadingScreen();
@@ -85,6 +85,7 @@ class TransparentZen {
 			if (this.siteStyle) return;
 			this.setAuto(true);
 			this.setOpaque(false);
+			setGuard(true);
 		});
 		await this.route();
 		this.initNavigation();
@@ -329,6 +330,10 @@ class TransparentZen {
 			this.setAuto(!off && this.autoAllowed());
 		}
 		this.setOpaque(!this.siteStyleOn && !this.autoOn);
+		// readable layers wherever there is glass (a page may also bring glass.css itself: the site's demos, lab fixtures)
+		const glass = this.siteStyleOn || this.autoOn;
+		setGuard(glass);
+		if (!glass && !off) whenParsed(() => getComputedStyle(document.documentElement).getPropertyValue("--g-blur") && setGuard(true));
 	}
 
 	private setSiteStyle(on: boolean): void {

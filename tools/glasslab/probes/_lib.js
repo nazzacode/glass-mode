@@ -30,3 +30,18 @@ const rectOf = e => { const r = e.getBoundingClientRect(); return [Math.round(r.
 const _op = new Map();
 const opacity = e => { if (!e || e.nodeType !== 1) return 1; if (_op.has(e)) return _op.get(e);
   const o = +getComputedStyle(e).opacity * opacity(e.parentElement); _op.set(e, o); return o; };
+// does this element's backdrop-filter reach the page? Some ancestors cut it off (backdrop roots, checked in a real render
+// 2026-12-25): it then blurs only what that ancestor paints, and the page under a menu stays sharp. Top layer = own root.
+const cuts = s => s.backdropFilter !== 'none' || s.filter !== 'none' || s.mixBlendMode !== 'normal' || s.clipPath !== 'none'
+  || s.maskImage !== 'none' || +s.opacity < 0.98 || /opacity|filter|clip-path|mask/.test(s.willChange);
+const topLayer = e => { try { return e.matches(':modal, :popover-open, :fullscreen'); } catch (_) { return false; } };
+const up = e => e.assignedSlot || e.parentElement || (e.getRootNode && e.getRootNode().host) || null;
+const covers = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+  return p.left <= q.left + 2 && p.top <= q.top + 2 && p.right >= q.right - 2 && p.bottom >= q.bottom - 2; };
+// is what lies beneath `e` blurred for real: by e, or by an ancestor whose own working blur covers all of e
+const frosted = e => { let cut = false, ok = false;
+  const chain = []; for (let x = e; x && x !== document.body && x !== document.documentElement; x = topLayer(x) ? null : up(x)) chain.push(x);
+  for (const x of chain.reverse()) { const s = getComputedStyle(x);
+    if (s.backdropFilter !== 'none' && !cut && covers(x, e)) ok = true;
+    if (cuts(s)) cut = true; }
+  return ok; };

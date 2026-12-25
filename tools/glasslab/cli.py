@@ -4,6 +4,7 @@
   ./glasslab test [FILTER] [--save-baseline] [--compare] [--no-explore]  readability + unity: screens + their hidden UI
   ./glasslab discover URL [--act JS]                                  what actually paints a site (causal tokens)
   ./glasslab new-site NAME URL [--content-first] [--dark-only]        scaffold style + registry + test screen
+  ./glasslab readable URL|FILE… [--native]                             any site, signed out: is the page and every layer readable?
   ./glasslab wallpapers DIR|FILE…                                     backdrops + contrast bounds from your wallpapers
   ./glasslab baseline RESULTS.json…                                  merge runs (parallel lab ports) into baseline.json
   ./glasslab report [RUN]                                             local HTML report (default: latest run)
@@ -15,7 +16,7 @@
   ./glasslab vote [build [FILTER]|results]                            A vs B on frozen pages, localhost, blind (votes in ~/.cache/glasslab/vote)
   ./glasslab site [--run RUN]                                         public site (site/index.html) + README sites table
 """
-import argparse, subprocess, sys
+import argparse, os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,8 @@ RUNS = Path.home() / ".cache/glasslab/runs"
 
 
 def xpi(build):
+    if os.environ.get("GLASSLAB_XPI"):  # a frozen build: before/after runs while the tree keeps changing
+        return Path(os.environ["GLASSLAB_XPI"])
     if build:
         subprocess.run(["npm", "run", "build"], cwd=ROOT, check=True)
     zips = sorted((ROOT / "builds").glob("*.zip"), key=lambda p: p.stat().st_mtime)
@@ -61,8 +64,15 @@ def main(argv=None):
     co.add_argument("--build", action="store_true")
     vo = sub.add_parser("vote"); vo.add_argument("action", nargs="?", choices=["serve", "build", "results"], default="serve"); vo.add_argument("filter", nargs="?", default="")
     vo.add_argument("--build", action="store_true")
+    rd = sub.add_parser("readable", help="any sites, signed out: page text + every menu and bar over content"); rd.add_argument("sites", nargs="+", help="URLs or files of URLs")
+    rd.add_argument("--out", type=Path, default=RUNS / "readable"); rd.add_argument("--modes", default="dark,light"); rd.add_argument("--native", action="store_true"); rd.add_argument("--build", action="store_true")
     a = ap.parse_args(argv)
 
+    if a.cmd == "readable":
+        import asyncio
+        from . import readable
+        rows = asyncio.run(readable.run(xpi(a.build), a.out, readable.sites(a.sites), a.modes.split(","), a.native))
+        return int(not all(r["ok"] for r in rows))
     if a.cmd == "replay":
         from . import replay
         pages = replay.capture(a.host)

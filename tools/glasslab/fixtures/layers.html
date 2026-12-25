@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><title>layers over content</title>
+<!-- every way a menu was seen going see-through on a real site; must be readable. The "leave" ones must stay as they are -->
+<link rel="stylesheet" href="app.glass.css">
+<style>
+body { margin: 0; font: 16px sans-serif; color: #eee; }
+p { margin: 0; line-height: 18px; } /* dense: every sample point lands on text */
+main { margin-left: 200px; padding: 60px 20px; }
+#bar { position: fixed; top: 0; left: 200px; right: 0; height: 50px; background: transparent; z-index: 5; }
+#side { position: fixed; top: 0; left: 0; width: 200px; bottom: 0; background: transparent; }
+#blurred { position: fixed; bottom: 0; left: 200px; right: 0; height: 40px; background: rgba(22,22,26,.7); backdrop-filter: blur(10px); }
+.panel { position: absolute; width: 300px; height: 160px; border-radius: 8px; box-shadow: 0 4px 20px #000; background: transparent; }
+/* GitHub's navigation: a full-width panel the style cleared, shown by :hover, no role, no attribute changes */
+#hovernav { position: absolute; left: 220px; top: 8px; z-index: 9; }
+#hover { display: none; position: absolute; top: 28px; left: 0; width: 700px; height: 220px; box-shadow: 0 4px 20px #000; }
+#hovernav:hover #hover { display: block; }
+/* popover tier + blur inside a bar that is itself blurred: the menu's blur never reaches the page */
+#frosted-bar { position: absolute; top: 330px; left: 240px; width: 500px; height: 40px; background: var(--g-frame); backdrop-filter: var(--g-blur); z-index: 4; }
+#nested { top: 44px; left: 0; background: rgba(38,38,44,.6); backdrop-filter: var(--g-blur); }
+/* the wrapper popper libraries leave behind */
+#wrap { position: absolute; top: 330px; left: 800px; will-change: transform, opacity; z-index: 4; }
+#wrapped { background: rgba(38,38,44,.6); backdrop-filter: var(--g-blur); }
+#tip { position: fixed; top: 640px; left: 300px; width: 260px; padding: 12px; pointer-events: none; background: rgba(38,38,44,.5); z-index: 6; }
+/* #id { … !important } beats an attribute rule */
+#stubborn { top: 600px; left: 800px; z-index: 4; background: transparent !important; }
+#darktext { top: 780px; left: 800px; z-index: 4; color: #16161a; }
+@keyframes in { from { opacity: 0; transform: translateX(400px); } }
+.slide { animation: in .25s; }
+#card { position: relative; width: 300px; height: 90px; } #caption { position: absolute; inset: auto 0 0 0; height: 30px; z-index: 1; }
+</style></head><body>
+<div id="bar">Header</div><nav id="side">Sidebar</nav><div id="blurred">Blurred bar</div>
+<div id="hovernav">Products<div id="hover">Mega menu<br>GitHub Copilot<br>Issues<br>Projects</div></div>
+<div id="frosted-bar">Bar<div id="nested" class="panel">Nested menu<br>One<br>Two</div></div>
+<div id="wrap"><div id="wrapped" class="panel" style="position:static">Popper menu<br>One<br>Two</div></div>
+<div id="tip">Tooltip text over the page</div>
+<div id="stubborn" class="panel">Stubborn menu<br>One<br>Two</div>
+<div id="darktext" class="panel">Menu with dark letters<br>One<br>Two</div>
+<main><div id="card">Card text under its caption<p>more card text</p><p>more card text</p><div id="caption">Caption</div></div><div id="text"></div></main>
+<script>
+document.getElementById("text").innerHTML = Array.from({ length: 200 }, (_, i) => `<p>Line ${i} of page text that scrolls under the header, long enough to run beneath every single one of the panels on this page, right to the edge.</p>`).join("");
+// opened late, by the page: a portal at the end of <body> (no role) and a menu in a shadow root
+// after every requestAnimationFrame of this frame, before it is painted
+const frame = (e) => new Promise((r) => new ResizeObserver((_, o) => (o.disconnect(), r())).observe(e));
+const bg = (e) => getComputedStyle(e).backgroundColor;
+window.openPortal = async (slide) => {
+  const e = Object.assign(document.createElement("div"), { id: slide ? "slide" : "portal", className: "panel" + (slide ? " slide" : "") });
+  e.style.cssText = `top:${slide ? 420 : 60}px;left:${slide ? 560 : 900}px;z-index:10`;
+  e.innerHTML = "Late panel<br>One<br>Two";
+  document.body.append(e);
+  await frame(e);
+  return bg(e); // what the first painted frame shows
+};
+window.openShadow = async () => {
+  const host = document.body.appendChild(document.createElement("x-menu"));
+  host.id = "host";
+  const e = document.createElement("div");
+  e.style.cssText = "position:fixed;top:760px;left:300px;width:300px;height:150px;z-index:10;box-shadow:0 4px 20px #000";
+  e.innerHTML = "Shadow menu<br>One<br>Two";
+  host.attachShadow({ mode: "open" }).append(e);
+  await frame(e);
+  return bg(e);
+};
+</script>
+</body></html>

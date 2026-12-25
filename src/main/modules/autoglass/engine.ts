@@ -1,34 +1,13 @@
 // auto glass engine: measures painted boxes + text in the page, applies classify.ts decisions as data attributes that
 // styles/shared/auto-glass.css maps onto glass.css tiers. One pass at start, then only mutated subtrees.
+import { toRgba } from "../color";
 import { dropProp, mark, setProp, unmark } from "../RootMarks";
-import { type Rgb, type Rgba, type Tier, classify, contentFirst, inkFor, inkRanks, neutral, parseColor, statusInk } from "./classify";
+import { type Rgb, type Rgba, type Tier, classify, contentFirst, inkFor, inkRanks, neutral, statusInk } from "./classify";
 
 const SKIP = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "TEMPLATE", "IMG", "VIDEO", "CANVAS", "IFRAME", "SVG", "PICTURE", "svg"]);
 const POPUP = "dialog, [popover], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [role=tooltip]";
 const WATCH = ["class", "style", "hidden", "open", "aria-expanded", "aria-hidden"];
 
-// computed colours may be oklch()/lab()/color() (Firefox keeps them; Tailwind v4 default) → sRGB via a 1×1 canvas, cached
-let ctx: CanvasRenderingContext2D | null | undefined;
-const converted = new Map<string, Rgba | null>();
-export const toRgba = (c: string): Rgba | null => {
-	if (c === "transparent" || /^rgba?\(/.test(c)) return parseColor(c);
-	if (converted.has(c)) return converted.get(c) ?? null;
-	if (ctx === undefined) {
-		const cv = document.createElement("canvas");
-		cv.width = cv.height = 1;
-		ctx = cv.getContext("2d", { willReadFrequently: true });
-	}
-	let out: Rgba | null = null;
-	if (ctx) {
-		ctx.clearRect(0, 0, 1, 1);
-		ctx.fillStyle = c;
-		ctx.fillRect(0, 0, 1, 1);
-		const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-		out = a > 5 ? [r, g, b, Math.round((a / 255) * 1000) / 1000] : null;
-	}
-	converted.set(c, out);
-	return out;
-};
 const rgb = (c: string): Rgb | null => {
 	const p = toRgba(c);
 	return p ? [p[0], p[1], p[2]] : null;

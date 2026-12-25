@@ -3,7 +3,7 @@
 Glass Mode renders websites as translucent "liquid glass" over the blurred desktop (Zen + Hyprland blur), one shared design
 system for every site, verified by a headless test suite (`glasslab`).
 
-Where this is going and what "verified" means: [NORTH-STAR.md](NORTH-STAR.md). Whole-app check: `./glasslab crawl NAME URL`.
+How the extension works: [NORTH-STAR.md](NORTH-STAR.md). This page: styling a site, and the lab.
 
 ## Layout
 
@@ -14,7 +14,8 @@ Where this is going and what "verified" means: [NORTH-STAR.md](NORTH-STAR.md). W
 | `styles/websites/<host>.css` | per site: maps the site's own tokens/regions onto glass tiers. Nothing else |
 | `data/ContentScripts.json` | site registry: `matches` (RegExp on the address without `?…` and `#…`, first hit wins; start with `^https?://`), `css`, optional `"glass": "dark"` (forced mode), `"glassUnless"` (selector on `<html>`: those pages keep auto, e.g. Linear app vs its dark-only marketing site) |
 | `src/main/transparent-zen.ts` | sets `:root[data-tz-glass=dark\|light]` (auto = `prefers-color-scheme`) and `--tz-glass-alpha` (popup slider) |
-| `styles/shared/auto-glass.css` + `src/main/modules/autoglass/` | auto glass: on-the-fly tiers for sites without a style (beta) |
+| `styles/shared/auto-glass.css` + `src/main/modules/autoglass/` | auto glass: sites without a style |
+| `src/main/modules/guard/` | readable menus and bars on every page with glass; site files need no rules for that |
 | `tools/glasslab/` | test suite, explorer, discovery, `add` pipeline, showcase + site builder (`./glasslab …`), `screens.json`, `baseline.json`, JS `probes/` |
 | `webapp/` | `zen-webapp`: web apps as chromeless Zen windows (Firefox Taskbar Tabs) |
 
@@ -38,13 +39,13 @@ Where this is going and what "verified" means: [NORTH-STAR.md](NORTH-STAR.md). W
 | `--g-content` | pane inside the frame (compensated) | total `.20 → .86 → .96` | total `.20 → .87 → .96` |
 | `--g-content-abs` | content tier, absolute (content-first `--g-body`) | same total | same total |
 | `--g-popover` | menus, dialogs, tooltips (+ `--g-blur`) | `.60 → .90 → .96` | `.60 → .87 → .96` |
-
-Values are slider 10 % → 45 % (default) → 90 %, linear on each side, so every step changes every tier. `--g-floor-*` = the
-readable value at the default. Below the default the user trades readability for clarity: reported, not graded.
 | `--g-fill` / `-hover` / `-selected` | rows, controls | white .05 / .07, accent .24 | white frost .55 / .72, accent .10 |
 | `--g-paper` | user content with own colours | `rgba(250,250,252,.97)` | same |
 | `--g-inverse` | content the site designed dark (white-on-dark cards, video tiles) | `rgba(30,31,33,.9)` | same |
 | `--g-fg` / `-2` / `-3` | text | `#f2f2f5 / #dfdfe3 / #a8a8b0` | `#1c1c1e / #333338 / #55555c` |
+
+Values are slider 10 % → 45 % (default) → 90 %, linear on each side, so every step changes every tier. `--g-floor-*` = the
+readable value at the default. Below the default the user trades readability for clarity: reported, not graded.
 
 Also `--g-line(-strong)`, `--g-accent`, `--g-red/orange/green/blue/purple`, `--g-scrim`, `--g-shadow`, `--g-highlight`,
 `--g-radius-pane/card`, `--g-pad-card`. `--g-body` picks the body tint (default frame; content-first sites:
@@ -65,7 +66,7 @@ prompt (these rules + current CSS + report); every round is re-tested and kept o
 and anything else it touched is restored. Deterministic core, monotone loop. CI does the same for public pages when a
 maintainer labels a site request `add-site` (`.github/workflows/add-site.yml` → pull request).
 
-`new-site` opens the page headless with your Zen cookies (log in to the site in Zen first), then:
+`new-site` opens the page headless, signed out (`GLASSLAB_LOGINS=zen`: with a copy of your Zen logins, never Google's), then:
 
 1. **Discovers causally** what paints the page: each candidate design token is set to a sentinel colour inline and only
    counts if the element actually changes (equal values aren't proof; Gmail *looks* GM3 but hard-codes).
@@ -113,13 +114,15 @@ real sites.
 - **Hidden UI** (`explore.py`, after each screen, default slider, every mode): finds controls that reveal UI
   (`aria-haspopup`, `aria-expanded=false`, comboboxes, search fields), activates each with real input (BiDi), diffs what
   became visible, and scores each floating layer like a screen + **opacity**: a layer over page text needs ≥ 0.80
-  (popover tier) or the page bleeds through; a drawer over clear glass may stay thin. Read-only by construction: never
+  or a blur that reaches the page; a drawer over clear glass may stay thin. Read-only by construction: never
   navigation links, submit buttons, or labels matching `DANGER` (send, delete, archive, buy, sign out, …); search fields
   get typed text, never Enter. Restores via Escape → re-clicking an expanded toggle → blur → reload. Rows
   `<screen>~<state>.<mode>.45`.
 - **Glass share**: share of the window where the desktop shows through (catches "styled but still opaque").
 - `--no-explore` skips hidden UI; screens with `"auto": true` measure auto glass on sites without a style (benchmark).
 
+- **Any site**: `./glasslab readable URL…|FILE` needs no registry entry: pixels of text and icons against the bare page, then
+  every layer over content while scrolling, hovering the navigation and opening menus. Signed out.
 - **Walls**: a bot check or block page (`metrics.is_wall`) fails every row; it isn't the site.
 - **Replay**: `./glasslab replay HOST` copies real pages from your Zen HTTP cache (local, never commit); a screen with
   `"replay": "<host>"` loads them through a local proxy, no request to the site, scripts stripped: surfaces only, no hidden UI.
@@ -138,17 +141,6 @@ Everything here is local (`~/.cache/glasslab`) and holds private page text: neve
 - **Fidelity**: `./glasslab corpus check [FILTER]` scores frozen against live pixels. Replay is http through a proxy (https-only site patterns opened by `http_xpi`, lab only).
 - **Vote**: edit `tools/glasslab/questions.json` (question + CSS variants), `./glasslab vote build`, `./glasslab vote` (http://127.0.0.1:8765, blind, sides shuffled), `./glasslab vote results`. "Both bad" + note = the bug list. Backdrops: `GLASSLAB_BACKDROPS=~/.cache/glasslab/vote-walls ./glasslab wallpapers DIR`.
 
-## Auto glass (sites without a style)
-
-`src/main/modules/autoglass/`: `classify.ts` (pure, `npm run test:unit`) decides, `engine.ts` measures and marks
-(`data-tz-tier`, `data-tz-ink`), `styles/shared/auto-glass.css` maps marks onto the same tiers. Surfaces: page/full-bleed/
-bars/sidebars → frame (root tint), panes and cards on the page → content, floating (popup role, top layer, positioned +
-shadow/z-index) → popover, small neutral → fill, translucent full-screen → scrim, chromatic → kept (brand, chips, data).
-Text: neutral colours ranked by APCA distance from the site's own page colour → `--g-fg/-2/-3` (frame text one rank
-stronger; tertiary only ≥ 24px); chromatic text → status ink by hue; text on kept surfaces untouched. Content-first pages
-(most text without a pane) take the content tint. One pass, then mutated subtrees only, + two re-scans for UI shown by
-style changes. Design notes: `docs/research/auto-glass-algorithm.md`.
-
 ## Showcase + site
 
 `./glasslab shots` (beauty shots: one window centred on an owned procedural wallpaper, compositor blur behind it;
@@ -165,8 +157,7 @@ private screens — `"private": [selectors]` — scrambled in-page first, iframe
 - `:root *` custom-property blocks cost memory on huge DOMs: scope tokens where the site declares them (`discover`
   › redefinedAt; Reader: `:root, body, #document-text-content`).
 - Spotify paints text from hashed classes (no tokens) → Encore semantic classes; forced dark.
-- Cloudflare-protected sites (claude.ai) may serve a bot check to the headless lab; open the site in Zen to refresh
-  its clearance cookie, then rerun.
+- Cloudflare-protected sites (claude.ai) may serve a bot check to the headless lab; those rows say WALL.
 - Material state layers are full-colour boxes (or `::before`) at 8 % opacity: probes multiply element + ancestor
   opacity, else text measures Lc 0.
 - Google's popup menus have no role (`.vH6rvf[jsname=xl07Ob]`, positioned + shadow): neutralise rules must exempt them.
@@ -174,11 +165,10 @@ private screens — `"private": [selectors]` — scrambled in-page first, iframe
   only; probes can't see inside — inspect via a BiDi child-frame context.
 - The lab's black/white backdrop sits UNDER `<html>`'s own paint (auto glass tints the root), and upstream's 250 ms root
   background transition is suspended while capturing — else probes read a mid-fade colour.
-- Lab limits (know them when reading numbers): headless Gecko doesn't render `backdrop-filter` (popover shots show the
-  page beneath unblurred; real Zen blurs it); the lab profile prefers the DARK site theme (`ui.systemUsesDarkTheme`), so
-  "light" runs are light glass over a site's dark theme — check light glass over the light theme by hand; cross-origin
-  iframes are reported `unmeasured`; WhatsApp keeps its session in IndexedDB (lab can't log in); some apps create data
-  just by being opened (NotebookLM made an empty notebook) — keep screens to pages that only display.
+- Lab limits (know them when reading numbers): headless Gecko doesn't render `backdrop-filter` (shots show the page beneath
+  unblurred; probes read styles to know what a real Zen blurs); cross-origin iframes are reported `unmeasured`; WhatsApp keeps
+  its session in IndexedDB (lab can't log in); some apps create data just by being opened (NotebookLM made an empty
+  notebook): keep screens to pages that only display.
 - Sites that follow `prefers-color-scheme` render dark in the lab by default: `"scheme": "light"` on a screen runs it in
   a light-theme session (one browser session per scheme). Test both when the site has its own light/dark theme.
 - Logins kept on another machine, or apps that keep the session in IndexedDB/localStorage (Linear): copy that profile's
@@ -187,9 +177,8 @@ private screens — `"private": [selectors]` — scrambled in-page first, iframe
 - Linear's app paints from a runtime theme engine (`.theme-provider-<hash>` → StyleX `--sx-<hash>` vars) plus inline
   dynamic styles; `discover` misses vars that feed relative colours, so its site file names vars from a full causal map
   (every var → sentinel on every provider, diff all elements) — see the comment in `linear.app.css`.
-- Google logins: off in the lab unless `GLASSLAB_GOOGLE=1`. The lab uses a copy of your own login; several browsers on it at once
-  made Google end it (2026-12-25). One port, nothing beside it.
+- Google logins never enter the lab: Google ended a login it saw in several browsers at once (2026-12-25).
 - SPAs that assign `html.className` (Discord) wipe the extension's root classes: `src/main/modules/RootMarks.ts` re-adds them.
 - Content scripts are classic scripts: a shared chunk import kills them (and the background, unless it's a module) —
   `tests/test_build.py` guards it.
-- `backdrop-filter` on a bar makes it the containing block of its `position: fixed` children: a slide-out menu inside the header gets clipped to the bar (Works in Progress). Frost's `[data-tz-frost]` does the same; drop the bar's blur while the menu is open.
+- `backdrop-filter` on a bar makes it the containing block of its `position: fixed` children: a slide-out menu inside the header gets clipped to the bar (Works in Progress). The guard gives such a bar a solid pane instead.

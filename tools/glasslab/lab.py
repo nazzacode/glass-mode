@@ -255,7 +255,8 @@ class Page:
         await asyncio.sleep(0.6)
 
     async def attach_styles(self):
-        await self.eval("(window.__tz||[]).forEach(l=>document.head.append(l));document.documentElement.classList.add('tz-initialized')")
+        await self.eval("(window.__tz||[]).forEach(l=>document.head.append(l));document.documentElement.classList.add('tz-initialized');"
+                        "dispatchEvent(new Event('resize'))")  # the guard judged the bare page meanwhile: look again
         await asyncio.sleep(0.8)
 
 

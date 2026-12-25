@@ -21,7 +21,7 @@ Private notes (site list, launch kit): `launch/` (gitignored, local).
 ## Sites to add
 List: `launch/sites-to-add.md` (kept locally)
 
-## Stage 2: any site live (NORTH-STAR › Stage 2)
+## Any site live
 - [ ] Run crawl with auto glass forced on covered sites → per-site auto-vs-handwritten gap table
 - [ ] Autoglass: inline-style mutation pass (JS-painted panels), new top-layer roots classified within a frame
 - [ ] A/B auto vs opaque on uncovered sites → default on if it wins

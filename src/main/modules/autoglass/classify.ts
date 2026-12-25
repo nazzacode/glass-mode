@@ -1,5 +1,5 @@
 // auto glass, pure decisions (no DOM): which glass tier a painted box becomes, which ink a text colour becomes.
-// Features are measured by engine.ts. Design: docs/research/auto-glass-algorithm.md (surface pass + rank-mapped text).
+// Features are measured by engine.ts. How the parts fit: docs/NORTH-STAR.md.
 export type Rgb = [number, number, number];
 export type Rgba = [number, number, number, number];
 export type Tier = "clear" | "chrome" | "content" | "popover" | "fill" | "scrim" | "keep";

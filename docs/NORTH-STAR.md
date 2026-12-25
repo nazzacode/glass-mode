@@ -1,67 +1,53 @@
-# North star
+# How Glass Mode works, and where it is going
 
-**Stage 1: one click: paste a site → out comes a beautiful glass version of the WHOLE app, verified, shipped.**
-**Stage 2: no list at all: switch it on, every site goes glass live, fast enough nobody notices.**
+Goal: switch it on and every site is glass over your desktop, readable, on every page and in every menu. You say
+"perfect" and never turn it off. Today a list of sites has a hand-made style; the rest can use auto glass.
 
-Not the home page. Every page a user reaches and every layer they open (menus, modals, lanes, drawers, toasts), in
-both glass modes, over any wallpaper. Nathan turns it on, says "perfect", never turns it off.
+## The parts
 
-## What "verified" means (the bar every site passes before release)
+A page goes through four steps. Each is one small module in `src/main/`.
 
-1. **No leftover slabs.** Every big surface is a glass tier (`--g-*`). A Linear/Gmail panel colour that survives the
-   remap (inline styles, JS-computed colours, gradients) is a fail, not an exemption. Only chip-sized data colours
-   (labels, avatars, event chips) are exempt. One foreign element covering ≥ 2 % of the window fails the page, however
-   good the average (a black box in an otherwise glass page is what people see).
-2. **Text reads.** Every text run meets APCA targets over the darkest and brightest wallpaper, never worse than the
-   site's own native contrast.
-3. **Layers over content are blurred or solid.** A popup, menu, modal or sticky bar with page content under it is
-   either frosted (`backdrop-filter` + popover tint) or opaque enough on its own. Text on text = fail.
-4. **No veils.** A layer never frosts the whole viewport (modal wrappers, focus traps): only the panel is glass, the
-   scrim stays a light dim.
-5. **Whole app covered.** The lab crawls the site's own navigation (logged in, read-only) and opens every safe trigger
-   on every page it reaches, not just hand-listed screens.
-6. **Human taste.** Numbers are the floor. A/B votes and Nathan's eye decide thickness, blur, defaults.
+1. Which style? `transparent-zen.ts` looks the address up in `data/ContentScripts.json`, again on every address change.
+   Listed → its file in `styles/websites/`. Not listed and auto glass on → step 2. Otherwise the page gets the plain
+   opaque canvas any browser gives it.
+2. Auto glass, `modules/autoglass/`. `engine.ts` measures boxes and text, `classify.ts` decides (no DOM, unit-tested),
+   marks go on as `data-tz-tier` and `data-tz-ink`. Three rules keep it safe:
+   - It follows the page's own side. A light site stays light on a dark desktop, as in any browser. Turning it dark
+     lost headlines over pictures and dark logos.
+   - It touches only what agrees with that side. Brand colours, dark bands on a light page, pictures and whatever sits
+     on them stay the site's.
+   - It reads the result 0.4, 1.5 and 4 s in. When more than 5 % of the visible text reads worse than on the bare page
+     it does less: `full` → `tint` (page background only) → `native` (nothing). `<html data-tz-auto>` says which.
+3. Readable layers, `modules/guard/`, on every page with glass, listed or not. Anything lying over content with text on
+   it (menu, dialog, tooltip, drawer, sticky bar; portals, top layer, shadow roots) is measured in the frame it appears.
+   If more than 10 % of what is beneath shows (50 % when blurred), `rules.ts` picks a pane: popover or bar tier with a
+   blur, or near-solid. Dark letters on a dark pane get a light one. Only the pane is painted, never the window.
+4. `styles/shared/glass.css` paints it all: one set of tiers, inks and floors for hand-made styles, auto glass and the
+   guard. Sites, engine and guard choose a tier; none of them picks an alpha.
 
-## Pipeline (one click = all of this, unattended)
+## Why menus went see-through
 
-| stage | command | state |
-|---|---|---|
-| discover what paints the site (causal token test) | `glasslab discover` | works |
-| scaffold style + registry + screen | `glasslab new-site` | works (registry insert order needs fixing) |
-| agent improves the CSS against the lab report | `glasslab add --agent` | works on listed screens |
-| **logged-in lab** (cookies + site storage from Nathan's Zen) | `lab.setup` | 2026-11-16 |
-| **crawl** the app's own nav, measure every page + opened layer | `glasslab crawl` | 2026-11-16 |
-| checks 1–5 on every page/state | `suite` / `explore` / probes | slab rule, blurred-or-solid, veil, animation settle: 2026-11-16 |
-| A/B taste votes | `glasslab vote` | built, 0 votes |
-| release + self-update | `npm run release` | works |
-| in-browser "add this site" button → runs the above | — | not started |
+A `backdrop-filter` sees only what its nearest backdrop root paints. A menu inside a blurred header, or inside a wrapper
+with `filter`, `clip-path`, a mask, a blend mode or `will-change: opacity`, blurs nothing, and the page stays sharp
+behind it. Popper-style libraries leave such wrappers everywhere. There the guard uses a near-solid pane. The other
+causes: panels cleared by a style and shown by `:hover` (no attribute changes, no role), content sliding under a bar
+later, and a site's own background transition fading the pane in.
 
-## Known blind spots (fix in this order)
+## The bar
 
-- Crawl doesn't yet open per-item views behind a click that isn't a link (issue peek panels, row expanders).
-- Bot-walled sites (Cloudflare) can't be crawled headless → recorder captures from real use (`glasslab corpus`).
-- Agent loop (`add --agent`) only sees listed screens → feed it crawl results.
-- No in-browser button yet; today "one click" = one command.
+A site passes when, in both themes and over the darkest and the brightest wallpaper:
 
-## Stage 2: any site, live (no list)
+- text and icons the site itself shows stay readable (pixels against the site's own render);
+- no layer over content lets it through sharp, and no layer frosts the whole window;
+- no big panel keeps the site's own colour (hand-made styles only; auto glass may leave one).
 
-Engine exists: `src/main/modules/autoglass/` (classify surfaces → tiers, runtime). Off by default. Lab: passes on 6
-document sites (MDN, Python docs, Lobsters, Stack Overflow, Ars, BBC: `auto-*` screens); never measured on apps.
-Design + prior art: [research/auto-glass-algorithm.md](research/auto-glass-algorithm.md) (Dark Reader's sheet rewrite +
-a surface/role pass + text-by-rank).
+`./glasslab test` checks listed screens and the menus they open, `crawl` a whole app, `readable` any address, signed out.
+`tools/glasslab/web/tune.txt` is for fixing against; `heldout.txt` is only ever measured. Numbers are the floor: look at
+the renders, and Nathan's eye decides thickness, blur and defaults.
 
-Hard parts, hardest first:
-1. **Role, not colour.** The same `#fff` is page, pane, card and menu. Tier = role → geometry, flow, top layer, ARIA.
-   Wrong guess = a slab or a see-through menu. Documents are easy; apps (Linear, Gmail) are where it breaks.
-2. **Colours that bypass CSS.** JS-computed inline styles (Linear lanes, composers), canvas, SVG, images with baked
-   backgrounds. A stylesheet rewrite never sees them → needs a mutation pass on inline `style`.
-3. **Hidden UI.** Menus/modals don't exist until opened; live engine must classify each new top-layer/portal root as it
-   appears, within a frame, without flashing opaque first.
-4. **Text over an unknown wallpaper.** Contrast floors are calibrated; chromatic text needs a per-colour OKLCH solve.
-5. **Speed.** Budget ≤ 2 ms/frame, no full re-walks on mutation (upstream's per-element walk was the slow path).
-   Sheet-level rewrite = work once per stylesheet, not per element.
-6. **Trust.** One broken site = user switches it off everywhere. Needs a per-site kill switch + "fix this box" picker.
+## Still open
 
-Path: (a) crawl + checks (stage 1) also run with auto glass on every covered site → auto vs hand-written score gap per
-site = the engine's to-do list; (b) close the gap on apps; (c) A/B auto vs opaque on uncovered sites; (d) default on
-when it wins. Hand-written site files shrink to thin overrides on top of auto.
+- Auto glass is off by default. The numbers and the proposal are in the CHANGELOG entry that last changed them.
+- Apps behind a login are measured only through hand-made styles, with `GLASSLAB_LOGINS`.
+- Canvas apps and cross-origin frames can't be read, by the engine or the lab. They stay as the site made them.
+- Bot-walled sites can't be measured headless: `./glasslab corpus` replays pages recorded in daily use.

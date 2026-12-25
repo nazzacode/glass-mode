@@ -98,7 +98,11 @@ def test_root_marks_survive_spa_class_rewrite(xpi, fixture_url, tmp_path):  # no
     async def go():
         async with lab.session(xpi, tmp_path / "browser.log") as pg:
             await pg.goto(fixture_url("spa.html"), settle=0.3)
-            await pg.eval(START)
+            for _ in range(20):  # a busy machine: the content script may not listen yet
+                await pg.eval(START)
+                await asyncio.sleep(0.1)
+                if await pg.eval("document.documentElement.classList.contains('tz-auto')"):
+                    break
             await asyncio.sleep(2)
             return await pg.eval("document.documentElement.className")
     cls = asyncio.run(go()).split()

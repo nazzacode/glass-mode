@@ -1,6 +1,6 @@
 import { insertStyles, removeStyles } from "./modules/Styles";
 import { showHud } from "./modules/Hud";
-import { type GlassTheme, glassOff, issueUrl } from "../shared/Glass";
+import { type GlassTheme, clampOpacity, glassOff, issueUrl } from "../shared/Glass"; // values stored before the 5 % grid (43) snap to it
 import { panelMode, togglePanel } from "./modules/Panel";
 
 type GlassReply = { theme: GlassTheme; opacity: number; text: string; enabled: boolean; siteOff: boolean };
@@ -427,7 +427,7 @@ class TransparentZen {
 		};
 		resolve();
 		TransparentZen.lightScheme.onchange = resolve;
-		if (opacity !== undefined) setProp("--tz-glass-alpha", String(opacity / 100));
+		if (opacity !== undefined) setProp("--tz-glass-alpha", String(clampOpacity(opacity) / 100));
 	}
 
 	private initExtensionSettingsStyles(): void {

@@ -21,8 +21,8 @@
 	--ntl-button-primary-bg-color: var(--g-content) !important; /* main surface → content */
 	--button-primary-bg-color: var(--g-content) !important; /* main surface → content */
 	--ntl-color-brand-primary: var(--g-content) !important; /* main surface → content */
-	--color-brand-logo-mark: var(--g-fill) !important; /* small surface → fill */
-	--ntl-color-logo-spark: var(--g-fill) !important; /* small surface → fill */
+	--color-brand-logo-mark: var(--g-fg) !important; /* the logo is a mask filled with this */
+	--ntl-color-logo-spark: var(--g-fg) !important;
 	--ntl-color-text: var(--g-fg) !important; /* text, rank 1 by chars */
 	--ntl-color-text-heading: var(--g-fg-2) !important; /* text, rank 2 by chars */
 	--ntl-color-text-weak: var(--g-fg-3) !important; /* text, rank 3 by chars */
@@ -203,4 +203,19 @@ a#cta-nav-sign-up.button {
 .media-panel .agent-run-card {
 	background-color: var(--g-popover) !important;
 	backdrop-filter: var(--g-blur);
+}
+
+/* logos: Netlify's own is a mask, the customers' are dark one-colour pictures */
+.netlify-logo {
+	background-color: var(--g-fg) !important;
+}
+:root[data-tz-glass="dark"] .logo-bar img {
+	filter: brightness(0) invert(1);
+}
+:root[data-tz-glass="light"] .logo-bar img {
+	filter: brightness(0);
+}
+/* copy buttons sit on artwork */
+.prompt-card-copy-button {
+	background-color: var(--g-popover) !important;
 }

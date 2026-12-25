@@ -10,7 +10,7 @@ Open the popup on a site without glass and press Add this site.
 
 1. Opens the site's front page in a separate, invisible browser. Always signed out: it never reads your cookies. It answers cookie notices with no.
 2. Works out which colours and tokens paint the site, and writes a first style.
-3. Tests three pages and the menus on them, dark and light: text contrast, leftover solid blocks, see-through menus, unreadable labels.
+3. Tests three pages and the menus on them, dark and light: text contrast, leftover solid blocks, see-through menus, unreadable labels, and logos and icons that were visible on the site itself and no longer are.
 4. Has Claude Code edit the style, tests again, and keeps the edit only if the result is better.
 5. Tests up to four more pages.
 

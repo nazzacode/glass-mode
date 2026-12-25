@@ -188,3 +188,19 @@ em.ok {
 em.ask {
 	color: var(--g-orange) !important;
 }
+
+/* sign-in and tile icons: orange and blue too dark for the raised fills */
+:root[data-tz-glass="dark"] :is([class*="LoginCard-module"][class*="secondaryButton"], [class*="HeroWays-module"][class*="waysIcon"]) svg {
+	filter: brightness(1.4);
+}
+
+/* play buttons over video: a pane of their own */
+:is([class*="Video-module"][class*="playButton"], .hero-video-play) {
+	background-color: var(--g-popover) !important;
+	border-radius: 50%;
+}
+:is([class*="Video-module"][class*="playButton"], .hero-video-play) svg,
+:is([class*="Video-module"][class*="playButton"], .hero-video-play) svg path {
+	color: var(--g-fg) !important;
+	fill: var(--g-fg) !important;
+}

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>marks</title>
+<style>body { margin: 0; background: #fff } body.glass { background: #1c1c1e } header { padding: 20px; display: flex; gap: 30px } svg, i, img { width: 80px; height: 30px; display: block }
+#mask { background: #111; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M5 5h70v8H5zM5 18h50v7H5z'/%3E%3C/svg%3E") }
+.glass #fixed { color: #eee } #tile { width: 32px; height: 32px }</style>
+<header>
+<svg id="word"><path fill="#111" d="M30 5h45v8H30zM30 18h45v7H30z"/><circle fill="#0bb" cx="14" cy="15" r="10"/></svg>
+<svg id="fixed" fill="currentColor"><path d="M5 5h70v8H5zM5 18h50v7H5z"/></svg>
+<i id="mask"></i>
+<img id="pic" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M5 5h70v8H5zM5 18h50v7H5z' fill='%23111'/%3E%3C/svg%3E">
+<svg id="tile"><rect width="32" height="32" rx="6" fill="#111"/><path d="M8 8h16v5H8zM8 18h16v5H8z" fill="#fff"/></svg>
+<svg id="faint"><path fill="#ddd" d="M5 5h70v8H5z"/></svg>
+</header>
+<svg id="drawing"><path fill="#111" d="M5 5h70v8H5z"/></svg>

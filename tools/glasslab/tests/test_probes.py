@@ -112,3 +112,20 @@ def test_ground_finds_a_panel_the_hit_test_misses(fixture_url, tmp_path):
             await pg.goto(fixture_url("words.html"), settle=1)
             return await pg.probe("ground", [[40, 32], [600, 32]])
     assert asyncio.run(go()) == [True, False]
+
+
+def test_marks_lost_on_glass_are_found_and_the_others_left_alone(fixture_url, tmp_path):
+    """a dark wordmark beside a bright symbol, a mask, a picture: gone. Recoloured, readable tile, faint from the start,
+    drawing outside header and links: fine"""
+    from tools.glasslab import marks
+
+    async def go():
+        async with lab.session(None, tmp_path / "browser.log") as pg:
+            await pg.goto(fixture_url("marks.html"), settle=1)
+            found, native = await pg.probe("marks"), await pg.shot()
+            await pg.eval("document.body.classList.add('glass')")
+            now = await pg.shot()
+            return found, marks.lost(found, native, native, now, now, [[0, 0, 0], [222, 222, 222]])
+    found, (n, gone) = asyncio.run(go())
+    assert {m["sel"] for m in found} == {"svg#word", "svg#fixed", "i#mask", "img#pic", "svg#tile", "svg#faint"}
+    assert n == 5 and {m["sel"] for m in gone} == {"svg#word", "i#mask", "img#pic"}

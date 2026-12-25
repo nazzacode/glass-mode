@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 import numpy as np
 from PIL import Image
 
-from . import crawl, discover, explore, lab, pipeline, readable, suite
+from . import crawl, discover, explore, lab, marks, pipeline, readable, suite
 from .metrics import composite
 from .origin import public, site_of
 
@@ -233,7 +233,7 @@ async def menus(pg, bounds, sc, scheme, out, triggers):
 
 def strict(rows):
     for r in rows:
-        if n := len(lost(r)) + len(r.get("fields", [])) + len(r.get("unseen", [])):
+        if n := len(lost(r)) + len(r.get("fields", [])) + len(r.get("unseen", [])) + len(r.get("marks_lost", [])):
             r.update(ok=False, lost=n)
     return rows
 
@@ -256,6 +256,7 @@ async def measure(xpi, out, pages, notices, first=1):
                 mine = await suite.measure_screen(pg, sc, out, bounds, alphas=[suite.DEFAULT_ALPHA])
                 mine[0]["fields"] = await pg.probe("fields", bounds, 4) or []
                 mine[0]["unseen"] = await vanished(pg, mine[0])
+                mine[0]["marks"], mine[0]["marks_lost"] = await marks.measure(pg, bounds)
                 rows += mine
                 if mine[0]["wall"]:
                     continue

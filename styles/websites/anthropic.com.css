@@ -97,3 +97,12 @@ main :is(time, a[class*="_link"]):not(.theme-slate *) {
 	--theme-button-secondary-foreground: var(--g-fg) !important;
 	--theme-button-tertiary-foreground: var(--g-fg) !important;
 }
+
+/* team marks inside a sentence: masks on a tile that takes the text colour */
+[class*="_markImage"] {
+	background-color: #141413 !important;
+	filter: none !important;
+}
+:root[data-tz-glass="light"] [class*="_markImage"] {
+	background-color: #f5f5f7 !important;
+}

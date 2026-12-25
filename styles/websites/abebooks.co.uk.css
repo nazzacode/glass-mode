@@ -144,3 +144,14 @@ a.btn.btn-default {
 	background-color: var(--g-fill) !important;
 	color: var(--g-fg) !important;
 }
+
+/* basket icon: site blue is too dark on glass */
+#basket svg,
+#basket svg path {
+	color: var(--g-fg) !important;
+	fill: var(--g-fg) !important;
+}
+/* footer: black pictures */
+:root[data-tz-glass="dark"] #footer-social-list img {
+	filter: brightness(0) invert(1);
+}

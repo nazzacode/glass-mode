@@ -17,6 +17,7 @@ body :where(div, section, header, nav, aside, main, footer, ul, li, table, tbody
 }
 /* nav buttons that keep a light label on glass: label follows glass text */
 nav.navigation :is(button, button *) {
+	fill: var(--g-fg) !important;
 	color: var(--g-fg) !important;
 }
 [role="main"],
@@ -78,4 +79,45 @@ button.navigation__link--selected {
 }
 :root[data-tz-glass="light"] .channels-nav__item__logo {
 	filter: invert(1) hue-rotate(180deg); /* white artwork inside the symbols */
+}
+
+/* top bar: a pane under the service icons, which keep their colours but shift with the glass; BBC blocks,
+   bell, search and "more" are drawn in one colour → glass text */
+#orb-header,
+nav[class*="-GlobalNavigation"] {
+	background-color: var(--g-popover) !important;
+}
+:root[data-tz-glass="dark"] :is(.product-icon, [class*="ServiceIdentifierIconWrapper"] svg) {
+	filter: brightness(2.4);
+}
+:root[data-tz-glass="light"] :is(.product-icon, [class*="ServiceIdentifierIconWrapper"] svg, .navigation__logo__svg) {
+	filter: brightness(.55);
+}
+:is(#homepage-link, .orbit-header-notifications, #orbit-search-button, #orbit-more-button) svg :is(path, circle, rect, g),
+.live-label__icon {
+	fill: var(--g-fg) !important;
+}
+[data-testid="information-panel"] button,
+[data-testid="information-panel"] button *,
+[class*="StyledInformationPanel"] button svg,
+[class*="CloseButtonWrapper"] button svg {
+	color: var(--g-fg) !important;
+	fill: var(--g-fg) !important;
+}
+/* Sounds: the red sign-up banner → pane, its words follow */
+section[class*="sw-bg-["]:has(#sw-upsell-title) {
+	background: var(--g-content) !important;
+}
+section[class*="sw-bg-["]:has(#sw-upsell-title) :is(h2, p, p *) {
+	color: var(--g-fg) !important;
+}
+/* labels and links lying on artwork: their own pane */
+.live-label,
+a[class*="CallToActionLink"] {
+	background-color: var(--g-popover) !important;
+}
+a[class*="CallToActionLink"] svg,
+a.sw-group svg {
+	color: var(--g-fg) !important;
+	fill: var(--g-fg) !important;
 }

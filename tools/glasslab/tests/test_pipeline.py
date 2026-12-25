@@ -155,3 +155,12 @@ def test_a_round_that_hides_content_is_taken_back_unmeasured():
     text, final, log, calls = run_loop([(False, 0.5), (True, 1.0)], ["img { visibility: hidden !important }\n", "a { opacity: 0.8 }\n"])
     assert text == "base\na { opacity: 0.8 }\n" and [l["kept"] for l in log] == [False, True]
     assert pipeline.hides(".x { opacity: 0 }") == 1 and pipeline.hides(".x { opacity: 1; fill-opacity: 0 } /* display: none */") == 0
+
+
+def test_a_lost_logo_fails_the_page_and_is_named_in_the_report():
+    from tools.glasslab import job
+    gone = {"sel": "a#logo", "near": ["header"], "kind": "mask", "rect": [0, 0, 90, 24], "native": 16.8, "glass": 1.1, "gone": 1.0, "on": [15, 15, 18]}
+    r = {**row("p1.dark.45", True), "marks_lost": [gone]}
+    job.strict([r])
+    assert not r["ok"] and r["lost"] == 1
+    assert "logo or icon gone: `a#logo` (mask) 16.8:1" in pipeline.report_md([r])

@@ -42,6 +42,10 @@ Rules (docs/GLASS.md):
   `:not(PANEL *)` to the broad colour rule (`revert` and `revert-layer` don't bring the site's colour back). Text left in the site's
   colour on such a panel may be listed as foreign: that is fine. When a class is hashed (`_title_1x2y`), match its stable
   part: `[class*="_title_"]`.
+- "logo or icon gone" = seen on the site itself, not on this ground. svg or mask drawn in one colour: give it var(--g-fg) (color,
+  fill or background-color, whichever draws it). Dark one-colour artwork you can't recolour (img, background):
+  `:root[data-tz-glass="dark"] X {{ filter: brightness(0) invert(1); }}`, on light glass for white artwork `brightness(0)`. Never on
+  photos or many-coloured logos: put their strip on a pane that suits them instead.
 - Text that already has var(--g-fg) and still fails: it is faded (opacity: 1) or stands on the bare page, which is too thin for
   long text. Put the page's main pane (`main`, `[role="main"]`, the article) on var(--g-content).
 - Keep the file small and commented like the existing ones.
@@ -108,8 +112,9 @@ def report_md(rows, page_text=True):
         out += [f"- layer `{say(l['label'])}` lets {l['through']:.0%} of the page beneath through ({l['when']}): var(--g-popover) + backdrop-filter: var(--g-blur)"
                 for l in r.get("see_through", [])]
         if r.get("lost"):
-            out.append(f"- {r['lost']} lost: unreadable text, listed below")
+            out.append(f"- {r['lost']} lost: unreadable text or artwork, listed below")
         out += [f"- vanished: `{say(u['sel'])}` {u['ratio']}:1{f" (the site itself: {u['was']}:1)" if 'was' in u else ''}{where_md(u, say)}" for u in r.get("unseen", [])[:8]]
+        out += [f"- logo or icon gone: `{say(u['sel'])}` ({u['kind']}) {u['native']}:1 on the site itself, {u['glass']}:1 now{where_md(u, say)}" for u in r.get("marks_lost", [])[:8]]
         out += [f"- form field `{say(f['sel'])}`: {f['what']} has contrast {f['ratio']}:1 on its own background; set the field's fill (var(--g-fill)) and colour (var(--g-fg)) together"
                 for f in r.get("fields", [])]
         if r.get("exempt_img_share", 0) > 0.1:

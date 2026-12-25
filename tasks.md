@@ -13,7 +13,7 @@ Private notes (site list, launch kit): `launch/` (gitignored, local).
 - [ ] Crawl every covered site (`./glasslab crawl NAME URL`), fix leftover-surface tables; add crawl entry URLs to screens.json
 - [ ] Crawl: open non-link item views (issue peek, row expanders, settings tabs) — biggest remaining blind spot
 - [x] Add this site: popup button, helper, first sites (branch `portfolio/glass-add`)
-- [ ] Add job: a site's own full-window menu counts as a veil (anthropic.com); subsites with another design (easyJet holidays) fail the whole host; logos and icons aren't checked, only words
+- [ ] Add job: a site's own full-window menu counts as a veil (anthropic.com); subsites with another design fail the whole host; logos inside menus the job opens aren't checked, only their words
 - [x] `glasslab add`: agent sees three pages + menus, tested on four more; registers at the end, CRLF
 
 - [ ] Lab: mismatched pairs — dark glass over BRIGHT wallpaper (+ light over dark), at Nathan's thin local floors too; Gmail was unreadable live 2026-11-17 (desktop said dark, wallpaper pastel) and no row covered it

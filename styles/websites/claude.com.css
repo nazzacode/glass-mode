@@ -1,0 +1,190 @@
+@import url("../shared/glass.css");
+
+/* claude.com. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token scope: where the site declares its tokens (discover › redefinedAt); use `:root, :root *` if a
+   screen still shows the site's own colours */
+:root,
+:root * {
+	--theme-background-primary: transparent !important; /* page/sections → bare glass; main pane gets content below */
+	--ov-ground: transparent !important; /* page ground → bare glass */
+	--ov-ground-pattern: var(--g-fill) !important; /* small surface → fill */
+	--theme-background-overlay: var(--g-popover) !important; /* floating → popover */
+	--theme-background-tertiary: var(--g-fill) !important; /* inset/raised → fill */
+	--ov-ground-tertiary: var(--g-fill) !important; /* inset/raised → fill */
+	--theme-foreground-primary: var(--g-fg) !important; /* it is the main text colour (also fills inverted buttons, re-tiered below) */
+	--theme-brand-peach: var(--g-fill) !important; /* small surface → fill */
+	--color-clay: var(--g-fill) !important; /* small surface → fill */
+	--color-peach: var(--g-fill) !important; /* small surface → fill */
+	--text-4: var(--g-fg-2) !important; /* secondary text (fg-3 is too faint for small copy) */
+	--text-2: var(--g-fg-2) !important; /* secondary text */
+	--color-gray-500: var(--g-fg-2) !important; /* secondary text */
+	--theme-foreground-tertiary: var(--g-fg-2) !important; /* secondary text */
+	--ov-fg-tertiary: var(--g-fg-2) !important; /* secondary text */
+	--theme-tab-selected-bg: var(--g-fill-selected) !important; /* inventory (name) */
+	--theme-switch-secondary-bg-selected: var(--g-fill-selected) !important; /* inventory (name) */
+	--theme-switch-primary-bg-selected: var(--g-fill-selected) !important; /* inventory (name) */
+	--theme-checkbox-bg-selected: var(--g-fill-selected) !important; /* inventory (name) */
+	--theme-checkbox-bg-unselected: var(--g-fill-selected) !important; /* inventory (name) */
+	--theme-input-bg: var(--g-fill) !important; /* inventory (name) */
+	--theme-button-tertiary-bg: var(--g-fill) !important; /* inventory (name) */
+	--theme-button-secondary-bg: var(--g-fill) !important; /* inventory (name) */
+	--theme-background-secondary: var(--g-fill) !important; /* inventory (name) */
+	--theme-tab-selected-fg: var(--g-fg) !important; /* inventory (name) */
+	--theme-switch-fg: var(--g-fg) !important; /* inventory (name) */
+	--theme-input-text: var(--g-fg) !important; /* inventory (name) */
+	--theme-button-clay-fg: var(--g-fg) !important; /* inventory (name) */
+	--theme-button-tertiary-border: var(--g-fg-3) !important; /* inventory (name) */
+	--theme-button-tertiary-fg-hover: var(--g-fg-3) !important; /* inventory (name) */
+	--theme-button-tertiary-fg: var(--g-fg-3) !important; /* inventory (name) */
+	--theme-button-secondary-border: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-button-secondary-fg-hover: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-button-secondary-fg: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-button-primary-fg: var(--g-fg) !important; /* inventory (name) */
+	--theme-foreground-secondary: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-border-tertiary: var(--g-line) !important; /* inventory (name) */
+	--theme-border-secondary: var(--g-line) !important; /* inventory (name) */
+	--theme-border-primary: var(--g-line) !important; /* inventory (name) */
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* main pane on content so long text isn't on the bare page */
+main,
+[role="main"] {
+	background-color: var(--g-content) !important;
+}
+
+/* nav bar → frame */
+header[class*="NavBar-module"] {
+	background-color: var(--g-popover) !important; /* sticky: blur what scrolls beneath */
+	backdrop-filter: var(--g-blur);
+}
+
+/* phone demo (hero deck): its own dark/light device panels → fill tiers, text re-tiered with them */
+.phone,
+.phone.locked,
+.m.duet,
+.m.card,
+.ph-box,
+.ph-tabs {
+	background-color: var(--g-fill) !important;
+}
+.phone span.on {
+	background-color: var(--g-fill-selected) !important;
+}
+.phone-pos {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+.phone b,
+.phone .w,
+.phone .lbl,
+.phone .dot.acct,
+.phone span.on {
+	color: var(--g-fg) !important;
+}
+.phone p,
+.phone span:not(.w, .lbl, .on) {
+	color: var(--g-fg-2) !important;
+}
+
+/* site draws inverted (dark-on-light / light-on-dark) buttons: re-tier fill and label together */
+[class*="Button-module"][class*="variant-primary"],
+[class*="Button-module"][class*="variant-secondary"],
+[class*="Button-module"][class*="variant-tertiary"],
+[class*="LoginCard-module"][class*="primaryButton"],
+[class*="LoginCard-module"][class*="secondaryButton"] {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+[class*="Button-module"][class*="variant-primary"],
+[class*="LoginCard-module"][class*="primaryButton"] {
+	background-color: var(--g-fill-selected) !important;
+}
+
+/* login card, overview tiles, phone-demo drawer: own colour panels → fill/popover */
+[class*="LoginCard-module"][class*="__card"],
+[class*="OverviewHero-module"][class*="__tile"],
+.ph-drawer {
+	background-color: var(--g-fill) !important;
+}
+.pcard.back,
+.pcard.nowin,
+.bar {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+
+/* phone demo: remaining hard-coded panels/pills → glass tiers, labels follow */
+.phone .pill.go,
+.phone i:empty {
+	background-color: var(--g-fill-selected) !important;
+}
+.phone .dot.menu {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+i.tile,
+i.new,
+i.was,
+.phone i,
+.ph-desk {
+	background-color: var(--g-fill) !important;
+}
+i.new,
+i.was,
+.phone i:not(:empty),
+i em:not(.ok, .ask) {
+	color: var(--g-fg-2) !important; /* label follows its re-tiered pill */
+}
+.phone .pill.go .lbl,
+.phone .pill.go em {
+	color: var(--g-fg) !important;
+}
+em:not(.ok, .ask) {
+	color: var(--g-fg-2) !important;
+}
+
+/* hero "ways" demo app shell: own window/sidebar/breadcrumb/composer panels → glass tiers, text follows */
+[class*="AppShell-module"][class*="__window"] {
+	background-color: var(--g-fill) !important;
+}
+[class*="AppShell-module"][class*="__sidebar"],
+[class*="AppShell-module"][class*="__composer"] {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+[class*="AppShell-module"][class*="__breadcrumb"] {
+	background-color: transparent !important;
+}
+[class*="AppShell-module"] span,
+[class*="AppShell-module"] code {
+	color: var(--g-fg) !important;
+}
+[class*="AppShell-module"][class*="__breadcrumbTitle"],
+[class*="AppShell-module"][class*="__sectionHeader"] {
+	color: var(--g-fg-2) !important;
+}
+#heroWays > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) {
+	background-color: var(--g-fill) !important; /* large slab → fill */
+}
+
+/* demo text with hard-coded colours */
+.ph-note,
+.chip {
+	color: var(--g-fg-2) !important;
+}
+em.ok {
+	color: var(--g-green) !important;
+}
+em.ask {
+	color: var(--g-orange) !important;
+}

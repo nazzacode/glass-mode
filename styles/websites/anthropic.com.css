@@ -1,0 +1,99 @@
+@import url("../shared/glass.css");
+
+/* anthropic.com. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token scope: where the site declares its tokens (discover › redefinedAt); use `:root, :root *` if a
+   screen still shows the site's own colours */
+/* theme-slate photo cards and footer keep their own dark colours (and white text); only dialogs/menus
+   and the ivory/white themed regions are re-tiered */
+:root,
+body,
+source,
+.theme-ivory,
+.theme-white,
+[role="dialog"],
+[role="menu"] {
+	--theme-background-primary: var(--g-content) !important; /* main surface → content */
+	--theme-background-secondary: var(--g-fill) !important; /* inset/raised → fill */
+	--theme-button-tertiary-background: var(--g-fill) !important; /* inset/raised → fill */
+	--theme-foreground-tertiary: var(--g-fg-3) !important; /* text, rank 4 by chars */
+	--theme-foreground-primary: var(--g-fg) !important; /* text, rank 5 by chars */
+	--theme-button-primary-foreground: var(--g-fg) !important; /* text, rank 7 by chars */
+	--theme-button-secondary-background: var(--g-fill) !important; /* inventory (name) */
+	--theme-background-tertiary: var(--g-fill) !important; /* inventory (name) */
+	--theme-button-tertiary-border: var(--g-fg-3) !important; /* inventory (name) */
+	--theme-button-tertiary-foreground: var(--g-fg) !important; /* button labels sit on fill: full text tier */
+	--theme-button-secondary-border: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-button-secondary-foreground: var(--g-fg) !important; /* button labels sit on fill: full text tier */
+	--theme-button-primary-border: var(--g-fg) !important; /* inventory (name) */
+	--theme-foreground-quaternary: var(--g-fg-3) !important; /* inventory (name) */
+	--theme-foreground-secondary: var(--g-fg-2) !important; /* inventory (name) */
+	--theme-border-tertiary: var(--g-line) !important; /* inventory (name) */
+	--theme-border-secondary: var(--g-line) !important; /* inventory (name) */
+	--theme-border-primary: var(--g-line) !important; /* inventory (name) */
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* menus, dialogs, tooltips → popover glass */
+/* (a dialog hosting the full-window search wrapper is only a host: no veil on it) */
+:is([role="menu"], [role="dialog"]:not(:has([class*="_search-wrapper"]))) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+	color: var(--g-fg) !important;
+}
+
+/* themed page sections and the main pane: bare page → content; section wrapper → transparent */
+section.theme-ivory {
+	background-color: transparent !important;
+}
+main,
+[role="main"] {
+	background-color: var(--g-content) !important;
+}
+
+/* cards / thumbnails / inner cards → fill */
+:is(a[class*="_media"], [role="dialog"] [class*="_card"]) {
+	background-color: var(--g-fill) !important;
+}
+
+/* hard-coded text in the page (not on slate photo cards, not on buttons) */
+main :is(h1, h2, h3, h4, p, li, time, figcaption, [class*="_caption-"], [class*="_statement"], [class*="_lead"]):not(.theme-slate *, [class*="_button"], [class*="_button"] *) {
+	color: var(--g-fg) !important;
+}
+main :is(time, a[class*="_link"]):not(.theme-slate *) {
+	color: var(--g-fg-2) !important;
+}
+[role="dialog"] :is(p, a[class*="_link"], span, h2, h3):not([class*="_button"], [class*="_button"] *) {
+	color: var(--g-fg) !important;
+}
+
+/* full-window search wrapper / photo scrims: no veil, only the inner panel is glass */
+[class*="_search-wrapper"],
+[role="dialog"]:has([class*="_search-wrapper"]) {
+	background: transparent !important;
+	backdrop-filter: none !important;
+}
+/* the suggestion list inside the wrapper is the glass panel */
+[class*="_search-wrapper"] [role="listbox"] {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+[class*="_scrim"] {
+	background: transparent !important;
+}
+
+/* neutral (ivory) buttons: fill and label together; dark primary buttons and buttons on photos keep their own */
+:is(header, nav, [role="dialog"]) :is(a, button)[class*="_button"]:not([class*="_primary"]) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+	--theme-button-secondary-foreground: var(--g-fg) !important;
+	--theme-button-tertiary-foreground: var(--g-fg) !important;
+}

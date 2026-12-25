@@ -414,6 +414,83 @@
 			],
 			"run_at": "document_start",
 			"favicon": "https://icons.duckduckgo.com/ip3/amazon.co.uk.ico"
+		},
+		{
+			"name": "Zen Browser",
+			"matches": [
+				"^https?://(www\\.)?zen-browser\\.app/"
+			],
+			"css": [
+				"./styles/websites/zen-browser.app.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/zen-browser.app.ico"
+		},
+		{
+			"name": "Vimium",
+			"matches": [
+				"^https?://(www\\.)?vimium\\.github\\.io/"
+			],
+			"css": [
+				"./styles/websites/vimium.github.io.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/vimium.github.io.ico"
+		},
+		{
+			"name": "Netlify",
+			"matches": [
+				"^https?://(www\\.)?netlify\\.com/"
+			],
+			"css": [
+				"./styles/websites/netlify.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/netlify.com.ico"
+		},
+		{
+			"name": "Claude website",
+			"matches": [
+				"^https?://(www\\.)?claude\\.com/"
+			],
+			"css": [
+				"./styles/websites/claude.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/claude.com.ico"
+		},
+		{
+			"name": "Anthropic",
+			"matches": [
+				"^https?://(www\\.)?anthropic\\.com/"
+			],
+			"css": [
+				"./styles/websites/anthropic.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/anthropic.com.ico"
+		},
+		{
+			"name": "AbeBooks",
+			"matches": [
+				"^https?://(www\\.)?abebooks\\.co\\.uk/"
+			],
+			"css": [
+				"./styles/websites/abebooks.co.uk.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/abebooks.co.uk.ico"
+		},
+		{
+			"name": "BBC",
+			"matches": [
+				"^https?://(www\\.)?bbc\\.co\\.uk/"
+			],
+			"css": [
+				"./styles/websites/bbc.co.uk.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/bbc.co.uk.ico"
 		}
 	]
 }

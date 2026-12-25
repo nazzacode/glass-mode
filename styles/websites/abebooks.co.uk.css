@@ -1,0 +1,146 @@
+@import url("../shared/glass.css");
+
+/* abebooks.co.uk. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token scope: where the site declares its tokens (discover › redefinedAt); use `:root, :root *` if a
+   screen still shows the site's own colours */
+:root,
+:root *,
+body,
+div.ListD {
+	--moduleBgColor: var(--g-content) !important; /* large pane → content */
+	--secondaryTextColor: var(--g-fg-2) !important; /* text, rank 1 by chars */
+	--primaryTextColor: var(--g-fg) !important; /* text, rank 2 by chars */
+	--secondaryButtonBgColor: var(--g-fill) !important; /* inventory (name) */
+	--secondaryButtonTextColor: var(--g-fg-2) !important; /* inventory (name) */
+	--primaryButtonTextColor: var(--g-fg) !important; /* inventory (name) */
+	--mutedText: var(--g-fg-2) !important; /* inventory (name) */
+	--secondaryButtonBorderColor: var(--g-line) !important; /* inventory (name) */
+	--primaryButtonBorderColor: var(--g-line) !important; /* inventory (name) */
+	--borderColor: var(--g-line) !important; /* inventory (name) */
+	--linkHoverColor: var(--g-blue) !important; /* inventory (name) */
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* page shells → transparent (glass.css tints body) */
+body,
+main#abe-content,
+div#wrapper {
+	background-color: transparent !important;
+}
+/* header + nav: white slab → frame tier, inner wrappers see-through so light text sits on glass */
+div#abe-header {
+	background-color: var(--g-frame) !important;
+}
+div.top-nav,
+div.top-nav div,
+nav.cf,
+nav.cf div,
+nav.cf ul,
+nav.cf li,
+div.nav-bar,
+div#nav-wrapper,
+div#main div.container-fluid {
+	background-color: transparent !important;
+}
+/* main text column: stronger ground for body copy */
+div#main {
+	background-color: var(--g-content) !important;
+}
+/* red category label: status colour readable on glass */
+div.HomepageSearchModule-category {
+	color: var(--g-red) !important;
+}
+/* carousel arrows: teal fill → fill tier, arrow in text colour */
+button.flickity-button {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+/* panels, cards and search module → content tier */
+div.panel.panel-highlight,
+div.ListCardA,
+div.HomepageSearchModule,
+div.ListCarouselG-textContainer,
+form.adv-search {
+	background-color: var(--g-content) !important;
+}
+
+/* text on those surfaces; buttons (coloured) are excluded and keep their own label rule below */
+:is(p, label, strong, b, h1, h2, h3, h4, h5, a, span, li, div.ModuleHeader-description, div.PromoCarouselGallery-description, div.a-row):not(:is(button, .button-primary, .a-button, .a-button *, button *, a#logo, a#logo *, .sr-only)) {
+	color: var(--g-fg) !important;
+}
+/* currency/prefs button sits on the dark glass header: label in text colour */
+button#abe_prefs,
+button#abe_prefs * {
+	color: var(--g-fg) !important;
+}
+/* skip link: gets its own popover ground so its label is always readable */
+a#skip-main-nav-link.skip-link {
+	background-color: var(--g-popover) !important;
+	color: var(--g-fg) !important;
+}
+:is(span.a-color-secondary, h5) {
+	color: var(--g-fg-2) !important;
+}
+
+/* primary button: fill and label together */
+button.button-primary,
+span.a-button-span12 {
+	background-color: var(--g-fill) !important;
+}
+button.button-primary,
+span.a-button-text,
+a.a-button-text {
+	color: var(--g-fg) !important;
+}
+
+/* footer slab → frame tier */
+body > footer,
+footer#footer-container,
+div#footer-container {
+	background-color: var(--g-frame) !important;
+}
+/* search panels, shelves and banners that kept the site's white/pale slab → content tier */
+div.search-form,
+abe-vertical-book-search,
+div.ProductSearchForm,
+div.flex-menu.shelf,
+div.banner.banner-secondary,
+fieldset.cc-searchbox {
+	background-color: var(--g-content) !important;
+}
+/* nested wrappers and cards: see-through or fill so tiers do not stack */
+form.search-form,
+div.banner.banner-primary {
+	background-color: transparent !important;
+}
+div.collection-card {
+	background-color: var(--g-fill) !important;
+}
+/* coloured controls: fill and label together */
+input.search-button,
+a.btn.btn-default {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+/* text on the panels above that the broad rule misses */
+:is(div.banner-text, small.text-muted, h4.card-title, p.card-text, div.shelf-icon, span.material-icons, div.shelf-header a, label.TextInput-label) {
+	color: var(--g-fg) !important;
+}
+:is(small.text-muted, div.banner-text) {
+	color: var(--g-fg-2) !important;
+}
+
+/* A–Z seller index: pale chips → fill, letter with it */
+.seller-index-button {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}

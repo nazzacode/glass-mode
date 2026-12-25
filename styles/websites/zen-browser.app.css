@@ -1,0 +1,58 @@
+@import url("../shared/glass.css");
+
+/* zen-browser.app. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token scope: where the site declares its tokens (discover › redefinedAt); use `:root, :root *` if a
+   screen still shows the site's own colours */
+:root,
+body,
+source {
+	/* the site is inverted: --zen-dark is the body TEXT colour (and the bg of bg-dark panels),
+	   --zen-paper is the page background (and the text on bg-dark panels). Both are used as text → fg. */
+	--zen-dark: var(--g-fg) !important;
+	--zen-paper: var(--g-fg) !important;
+}
+
+/* page background → glass; bg-dark panels (footer, buttons) become a fill, their text is fg via the tokens */
+.bg-paper {
+	background-color: transparent !important;
+}
+.bg-dark {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+
+/* mobile/toggle nav panel */
+nav.astronav-items {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+	color: var(--g-fg) !important;
+}
+nav.astronav-items :is(a, span, b) {
+	color: var(--g-fg) !important;
+}
+
+/* faded copy stays readable */
+.opacity-80 {
+	opacity: 1 !important;
+}
+
+/* coral accent: the hard-coded orange fails on glass in both themes → status orange */
+:is(.text-coral, .zen-link) {
+	color: var(--g-orange) !important;
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* long text needs more than the bare page under it */
+main {
+	background-color: var(--g-content) !important;
+	border-radius: var(--g-radius-pane);
+}

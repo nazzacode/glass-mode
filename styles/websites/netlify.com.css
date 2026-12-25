@@ -1,0 +1,206 @@
+@import url("../shared/glass.css");
+
+/* netlify.com. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token scope: where the site declares its tokens (discover › redefinedAt); use `:root, :root *` if a
+   screen still shows the site's own colours */
+:root,
+:root * {
+	--ntl-hues-off-black: var(--g-fg) !important; /* headings/body text (h1, buttons) */
+	--ntl-hues-warm-gray-700: var(--g-fg-2) !important; /* secondary text (heading-block-text, hero-text) */
+	--ntl-hues-warm-gray-600: var(--g-fg-3) !important; /* tertiary text */
+	--ntl-hues-warm-gray-100: var(--g-fill) !important; /* inset panels */
+	--ntl-hues-warm-gray-50: transparent !important; /* page sections */
+	--ntl-hues-green-700: var(--g-green) !important; /* terminal positive text */
+	--color-text-positive: var(--g-green) !important; /* terminal positive text */
+	--ntl-color-bg-page: transparent !important; /* page background → body tint (glass.css) */
+	--ntl-hues-lilac-100: var(--g-content) !important; /* large pane → content */
+	--ntl-color-bg-surface: var(--g-content) !important; /* main surface → content */
+	--media-panel-bg: var(--g-fill) !important; /* inset/raised → fill */
+	--ntl-color-bg-subtle: var(--g-fill) !important; /* inset/raised → fill */
+	--ntl-button-primary-bg-color: var(--g-content) !important; /* main surface → content */
+	--button-primary-bg-color: var(--g-content) !important; /* main surface → content */
+	--ntl-color-brand-primary: var(--g-content) !important; /* main surface → content */
+	--color-brand-logo-mark: var(--g-fill) !important; /* small surface → fill */
+	--ntl-color-logo-spark: var(--g-fill) !important; /* small surface → fill */
+	--ntl-color-text: var(--g-fg) !important; /* text, rank 1 by chars */
+	--ntl-color-text-heading: var(--g-fg-2) !important; /* text, rank 2 by chars */
+	--ntl-color-text-weak: var(--g-fg-3) !important; /* text, rank 3 by chars */
+	--ntl-color-text-weaker: var(--g-fg-3) !important; /* text, rank 4 by chars */
+	--ntl-hues-white: var(--g-fg-3) !important; /* text, rank 5 by chars */
+	--color-bg-input: var(--g-fill) !important; /* inventory (name) */
+	--ntl-button-secondary-bg-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--ntl-button-secondary-bg-color: var(--g-fill) !important; /* inventory (name) */
+	--ntl-button-primary-bg-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--tabbed-content-bg-color-active: var(--g-fill-selected) !important; /* inventory (name) */
+	--search-input-bg-color: var(--g-fill) !important; /* inventory (name) */
+	--card-border-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--card-border-color: var(--g-fill) !important; /* inventory (name) */
+	--card-bg-color: var(--g-fill) !important; /* inventory (name) */
+	--button-secondary-bg-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--button-secondary-bg-color: var(--g-fill) !important; /* inventory (name) */
+	--button-primary-bg-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--button-outline-bg-color-hover: var(--g-fill-hover) !important; /* inventory (name) */
+	--active-switcher-tab-bg-color: var(--g-fill-selected) !important; /* inventory (name) */
+	--ntl-button-secondary-text-color: var(--g-fg-2) !important; /* inventory (name) */
+	--color-warning-text: var(--g-fg) !important; /* inventory (name) */
+	--color-text-default: var(--g-fg) !important; /* inventory (name) */
+	--color-text: var(--g-fg) !important; /* inventory (name) */
+	--color-success-text: var(--g-fg) !important; /* inventory (name) */
+	--color-invalid-text: var(--g-fg) !important; /* inventory (name) */
+	--color-info-text: var(--g-fg) !important; /* inventory (name) */
+	--color-highlight-text: var(--g-fg) !important; /* inventory (name) */
+	--color-disabled-text: var(--g-fg-3) !important; /* inventory (name) */
+	--button-secondary-text-color: var(--g-fg-2) !important; /* inventory (name) */
+	--button-primary-text-color: var(--g-fg) !important; /* inventory (name) */
+	--ntl-color-warning-text: var(--g-fg) !important; /* inventory (name) */
+	--ntl-color-text-default: var(--g-fg) !important; /* inventory (name) */
+	--ntl-color-success-text: var(--g-fg) !important; /* inventory (name) */
+	--color-border-medium: var(--g-line) !important; /* inventory (name) */
+	--tabbed-content-border-color: var(--g-line) !important; /* inventory (name) */
+	--color-warning-border: var(--g-line) !important; /* inventory (name) */
+	--color-success-border: var(--g-line) !important; /* inventory (name) */
+	--color-stroke: var(--g-line) !important; /* inventory (name) */
+	--color-invalid-border: var(--g-line) !important; /* inventory (name) */
+	--color-info-border: var(--g-line) !important; /* inventory (name) */
+	--color-highlight-border: var(--g-line) !important; /* inventory (name) */
+	--color-disabled-border: var(--g-line) !important; /* inventory (name) */
+	--color-border-subtle: var(--g-line) !important; /* inventory (name) */
+	--color-border-strong: var(--g-line) !important; /* inventory (name) */
+	--color-border-default: var(--g-line) !important; /* inventory (name) */
+	--badge-border-color: var(--g-line) !important; /* inventory (name) */
+	--ntl-tabbed-content-border-color: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-warning-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-success-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-stroke: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-invalid-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-info-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-highlight-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-disabled-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-border-subtle: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-border-strong: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-border-default: var(--g-line) !important; /* inventory (name) */
+	--ntl-color-border: var(--g-line) !important; /* inventory (name) */
+	--ntl-badge-border-color: var(--g-line) !important; /* inventory (name) */
+	--switchback-border-color: var(--g-line) !important; /* inventory (name) */
+	--ntl-switchback-border-color: var(--g-line) !important; /* inventory (name) */
+	--search-link-color: var(--g-blue) !important; /* inventory (name) */
+	--color-link-inverse: var(--g-blue) !important; /* inventory (name) */
+	--color-link-hover: var(--g-blue) !important; /* inventory (name) */
+	--color-link-default: var(--g-blue) !important; /* inventory (name) */
+	--color-link: var(--g-blue) !important; /* inventory (name) */
+	--blockquote-accent-color: var(--g-blue) !important; /* inventory (name) */
+	--ntl-search-link-color: var(--g-blue) !important; /* inventory (name) */
+	--ntl-color-link-inverse: var(--g-blue) !important; /* inventory (name) */
+	--ntl-color-link-hover: var(--g-blue) !important; /* inventory (name) */
+	--ntl-color-link-default: var(--g-blue) !important; /* inventory (name) */
+	--ntl-color-link: var(--g-blue) !important; /* inventory (name) */
+	--ntl-blockquote-accent-color: var(--g-blue) !important; /* inventory (name) */
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* nav dropdown panels → popover */
+.nav-panel {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur) !important;
+	color: var(--g-fg) !important;
+}
+
+.agent-prompt-card {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+.agent-prompt-card-box {
+	background-color: transparent !important;
+}
+.agent-prompt-card-prompt,
+.agent-prompt-card-eyebrow,
+.agent-prompt-card-mode {
+	color: var(--g-fg) !important;
+}
+.agent-prompt-card-text {
+	color: var(--g-fg-2) !important;
+}
+.hero-text,
+.heading-text,
+.heading-block-text {
+	color: var(--g-fg-2) !important;
+}
+.heading-block-heading,
+.hero-heading {
+	color: var(--g-fg) !important;
+}
+a#cta-hero-start-building.button,
+a#cta-hero-explore-the-docs.button,
+a#cta-hero-contact-sales.button,
+a#cta-nav-sign-up.button {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+/* --g-green is too faint on light glass (Lc 57); body tier reads in both themes */
+.terminal-card-line {
+	color: var(--g-fg) !important;
+}
+.terminal-card-meta {
+	color: var(--g-fg-2) !important;
+}
+
+/* agent run cards: hard-coded surface → fill, all labels on body tier */
+.agent-run-card,
+.agent-run-card-viewer {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+.agent-run-card :is(p, span) {
+	color: var(--g-fg) !important;
+}
+
+/* small secondary copy that was too faint on glass */
+.note-row-text,
+.card-grid-item-text,
+.prompt-card-text,
+.heading-eyebrow {
+	color: var(--g-fg) !important;
+}
+
+/* floating chat launcher: opaque tier, label with it */
+.ask-netlify-button {
+	background-color: var(--g-content-abs) !important;
+	backdrop-filter: none !important;
+	color: var(--g-fg) !important;
+}
+
+/* home hero: pale artwork in both themes → the text block stands on a popover panel,
+   so glass text tiers (and the button fills above) read in dark and light */
+.home-hero-stage .heading-block {
+	width: fit-content !important; /* only behind the words, not across the artwork */
+	max-width: 30rem !important;
+	border-radius: var(--g-radius-pane);
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+.home-hero-stage .heading-block :is(.heading-block-heading, .heading-block-eyebrow) {
+	color: var(--g-fg) !important;
+}
+.home-hero-stage .heading-block .heading-block-text {
+	color: var(--g-fg-2) !important;
+}
+/* the prompt card floats on bright artwork → dense tier */
+.agent-prompt-card {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+
+/* so does the agent run card */
+.media-panel .agent-run-card {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}

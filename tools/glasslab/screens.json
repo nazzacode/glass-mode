@@ -719,6 +719,78 @@
    "test_logged_out": [
     "wiki.hypr.land"
    ]
+  },
+  {
+   "id": "zen-browser-home",
+   "url": "https://zen-browser.app/"
+  },
+  {
+   "id": "zen-browser-donate",
+   "url": "https://zen-browser.app/donate"
+  },
+  {
+   "id": "zen-browser-about",
+   "url": "https://zen-browser.app/about"
+  },
+  {
+   "id": "vimium-home",
+   "url": "https://vimium.github.io/"
+  },
+  {
+   "id": "netlify-home",
+   "url": "https://www.netlify.com/"
+  },
+  {
+   "id": "netlify-platform-agent-runners",
+   "url": "https://www.netlify.com/platform/agent-runners/"
+  },
+  {
+   "id": "netlify-platform-deploy-previews",
+   "url": "https://www.netlify.com/platform/deploy-previews/"
+  },
+  {
+   "id": "claudecom-home",
+   "url": "https://claude.com/"
+  },
+  {
+   "id": "claudecom-product-claude-duet",
+   "url": "https://claude.com/product/claude-duet"
+  },
+  {
+   "id": "claudecom-product-overview",
+   "url": "https://claude.com/product/overview"
+  },
+  {
+   "id": "anthropic-home",
+   "url": "https://www.anthropic.com/"
+  },
+  {
+   "id": "anthropic-news",
+   "url": "https://www.anthropic.com/news"
+  },
+  {
+   "id": "anthropic-search",
+   "url": "https://www.anthropic.com/search"
+  },
+  {
+   "id": "abebooks-home",
+   "url": "https://www.abebooks.co.uk/"
+  },
+  {
+   "id": "abebooks-servlet-searchentry",
+   "url": "https://www.abebooks.co.uk/servlet/SearchEntry"
+  },
+  {
+   "id": "bbc-home",
+   "url": "https://www.bbc.co.uk/"
+  },
+  {
+   "id": "bbc-accessibility",
+   "url": "https://www.bbc.co.uk/accessibility/"
+  },
+  {
+   "id": "bbc-news",
+   "url": "https://www.bbc.co.uk/news"
   }
  ]
 }

@@ -1,0 +1,81 @@
+@import url("../shared/glass.css");
+
+/* bbc.co.uk. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token-less site (no token drives its surfaces): neutralise containers → re-tier by ARIA role → text */
+body :where(div, section, header, nav, aside, main, footer, ul, li, table, tbody, tr, td, form):where(:not([role="button"], [role="progressbar"], [role="switch"], [style*="background"], [class*="contained-button"], [class*="ColouredContainer"], [class*="MapWrapper"] *, section[class*="sw-bg-"], section[class*="sw-bg-"] *)) {
+	background-color: transparent !important;
+}
+/* sticky Sounds nav + geolocation / group buttons: glass tiers, label follows */
+#sounds-nav {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+:is(button.sw-group, button.ls-c-geolocation) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+/* nav buttons that keep a light label on glass: label follows glass text */
+nav.navigation :is(button, button *) {
+	color: var(--g-fg) !important;
+}
+[role="main"],
+main,
+[data-testid="promo"] {
+	background-color: var(--g-content) !important; /* main pane + article promo: long text needs a pane */
+	border-radius: var(--g-radius-pane);
+}
+
+/* header search controls: own light fill → glass fill, label follows (also the "More" role=button) */
+:is(a[class*="SearchLink"], #orbit-search-button, #orbit-more-button),
+:is(a[class*="SearchLink"], #orbit-search-button, #orbit-more-button) * {
+	color: var(--g-fg) !important;
+}
+:is(a[class*="SearchLink"], #orbit-search-button) {
+	background-color: var(--g-fill) !important;
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+/* site-drawn panels (Sounds upsell gradient section) keep their own colour: exclude the panel itself too,
+   or its inherited glass text colour reaches the excluded descendants */
+body,
+body :where(:not([style*="color"], button, button *, [role="button"], [role="button"] *, a[class*="btn" i], a[class*="btn" i] *, a[class*="button" i], a[class*="button" i] *, a[class*="CallToActionLink"], a[class*="CallToActionLink"] *, [class*="MapWrapper"], [class*="MapWrapper"] *, section[class*="sw-bg-"], section[class*="sw-bg-"] *, [class*="contained-button"], [class*="contained-button"] *)) {
+	color: var(--g-fg) !important;
+}
+/* CTA link buttons + photo-card labels: own dark fill → glass fill, label follows */
+a[class*="CallToActionLink"],
+span[class*="StyledLabel"] {
+	background-color: var(--g-fill) !important;
+}
+:is(a[class*="CallToActionLink"], span[class*="StyledLabel"]),
+:is(a[class*="CallToActionLink"], span[class*="StyledLabel"]) * {
+	color: var(--g-fg) !important;
+}
+/* promo cards (white in the site's light edition): glass pane, text follows (CTA links keep their own fill) */
+[class*="ColouredContainer"] {
+	background-color: var(--g-content) !important;
+}
+/* weather summary slab: inline-painted panel → glass pane */
+[id^="weather-summary"] div[style*="background"] {
+	background-color: var(--g-content) !important;
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}
+
+/* iPlayer: the open menu's button follows the glass; channel logos turn dark on light glass */
+button.navigation__link--selected {
+	background-color: var(--g-fill-selected) !important;
+	color: var(--g-fg) !important;
+}
+:root[data-tz-glass="light"] .channels-nav__item__logo {
+	filter: invert(1) hue-rotate(180deg); /* white artwork inside the symbols */
+}

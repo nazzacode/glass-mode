@@ -1,0 +1,29 @@
+@import url("../shared/glass.css");
+
+/* vimium.github.io. Built by `glasslab add`, tested signed out. Everything maps onto the tiers in shared/glass.css (docs/GLASS.md). */
+
+/* token-less site (no token drives its surfaces): neutralise containers → re-tier by ARIA role → text */
+body :where(div, section, header, nav, aside, main, footer, ul, li, table, tbody, tr, td, form):where(:not([role="button"], [role="progressbar"], [role="switch"], [style*="background"])) {
+	background-color: transparent !important;
+}
+[role="main"] {
+	background-color: var(--g-content) !important; 
+	border-radius: var(--g-radius-pane);
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+body,
+body :where(:not([style*="color"], button, button *, [role="button"], [role="button"] *, a[class*="btn" i], a[class*="btn" i] *, a[class*="button" i], a[class*="button" i] *)) {
+	color: var(--g-fg) !important;
+}
+
+/* form fields: fill and text together, or typed text can end up white on white */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"], [type="color"]), textarea, select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}
+:is(input, textarea)::placeholder {
+	color: var(--g-fg-2) !important;
+}

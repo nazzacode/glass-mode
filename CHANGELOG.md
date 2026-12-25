@@ -33,6 +33,9 @@ Glass now turns on when it should. Six causes of "sometimes it works" are fixed,
 - Automatic glass survives a site replacing its whole page body.
 - Google's sign-in pages were getting Gmail's or Calendar's style. They have their own now.
 
+Gemini is glass again: Google rebuilt its sidebar, menus and search window, and they had turned into solid blocks. In Drive,
+the short messages at the bottom can be read on glass, and so can the tooltips of Google's top bar.
+
 Notion works again at its new address, app.notion.com.
 
 New sites: GOV.UK and its services, Luma, Zen docs, Pocket Casts, OpenRouter, LinkedIn, Google sign-in and Amazon.

@@ -26,6 +26,8 @@ def seen(request, xpi, fixture_url, tmp_path_factory):  # noqa: F811
             r["layers"] = {l["label"].split("#")[-1].split(".")[0].split("[")[0]: l for l in await pg.probe("readable")}
             r["tone"] = await pg.eval("getComputedStyle(document.getElementById('darktext')).backgroundColor")
             r["tip"] = await pg.eval("getComputedStyle(document.getElementById('tip')).backdropFilter")
+            r["cookies"] = await pg.eval("(e => (e.scrollIntoView({block: 'center'}), new Promise(r => setTimeout(() => r(getComputedStyle(e).backgroundColor), 900))))(document.getElementById('cookies'))")
+            await pg.eval("scrollTo(0, 0)")
             r["left"] = await pg.eval("JSON.stringify(['side', 'blurred', 'caption', 'text'].filter(id => document.getElementById(id).dataset.tzFrost))")
             await pg.eval("scrollTo(0, 600)")
             await asyncio.sleep(0.6)
@@ -54,6 +56,11 @@ def test_tooltip_is_frosted(seen):
 
 def test_dark_letters_get_a_light_pane(seen):
     assert seen["tone"].startswith("rgba(255, 255, 255")
+
+
+def test_letters_lost_on_their_own_pane(seen):
+    """Spotify's cookie box: solid dark pane, its dark letters left as they were"""
+    assert seen["cookies"].startswith("rgba(255, 255, 255")
 
 
 def test_bar_frosts_only_once_content_is_under_it(seen):

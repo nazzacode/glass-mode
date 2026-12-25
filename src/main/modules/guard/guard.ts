@@ -3,9 +3,9 @@
 // menu inside a blurred bar can't blur the page at all, so it's measured here, on every page with glass, instead of per site.
 // When: the frame something changes (before it's painted: no flash), again as it settles, and while the page scrolls.
 // What: rules.ts. Marks [data-tz-frost] + [data-tz-tone]; glass.css paints them.
-import type { Rgb } from "../autoglass/classify";
+import { type Rgb, type Rgba, apca } from "../autoglass/classify";
 import { toRgba } from "../color";
-import { type Kind, type Mark, PAGE_SHARE, cutsBlur, judge, toneFor } from "./rules";
+import { type Kind, type Mark, PAGE_SHARE, cutsBlur, judge, lettersLost, toneFor } from "./rules";
 
 const WATCH = ["class", "style", "hidden", "open", "aria-expanded", "aria-hidden", "data-state"];
 const BUDGET = 400; // elements looked at per frame; the sweep after it finds what a huge change hid
@@ -55,14 +55,15 @@ const isPane = (s: CSSStyleDeclaration) =>
 	alphaOf(s) > 0.02 || s.boxShadow !== "none" || s.backdropFilter !== "none" || Number.parseFloat(s.borderTopWidth) + Number.parseFloat(s.borderBottomWidth) > 0;
 
 // styles are read through Xray wrappers (slow), and neighbouring points share most of their stack → one look per element and frame
-type Look = { alpha: number; pane: boolean; words: boolean; content: boolean };
+type Look = { color: Rgb | null; alpha: number; pane: boolean; words: boolean; content: boolean };
 let looks = new Map<Element, Look>();
 const look = (e: Element): Look => {
 	const known = looks.get(e);
 	if (known) return known;
 	const s = getComputedStyle(e);
 	const text = words(e);
-	const l = { alpha: alphaOf(s), pane: isPane(s), words: text, content: text || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName) };
+	const c = toRgba(s.backgroundColor);
+	const l = { color: c && s.backgroundImage === "none" ? ([c[0], c[1], c[2]] as Rgb) : null, alpha: alphaOf(s), pane: isPane(s), words: text, content: text || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName) };
 	looks.set(e, l);
 	return l;
 };
@@ -122,7 +123,9 @@ const measure = (layer: HTMLElement): Found[] | null => {
 	measuredAt.set(layer, performance.now());
 	const letters: Element[] = [];
 	const bad: { top: Element; panes: Element[]; through: number }[] = [];
+	const grounds: number[] = []; // how well letters stand out from what is painted right under them
 	let solid = 0;
+	let outer: Element | null = null;
 	for (let i = 1; i <= NX; i++) {
 		for (let j = 1; j <= NY; j++) {
 			const stack = stackAt(Math.max(r.left, 0) + (w * i) / (NX + 1), Math.max(r.top, 0) + (h * j) / (NY + 1));
@@ -131,16 +134,29 @@ const measure = (layer: HTMLElement): Found[] | null => {
 			if (at < 0) continue;
 			let clear = k < 0 ? 1 - look(layer).alpha : 1;
 			const panes: Element[] = [];
+			let letter: Rgb | null = null;
+			let ground: Rgb = [0, 0, 0]; // colours met so far, weighted by how much of each shows
 			for (const e of stack.slice(at)) {
 				const mine = inside(layer, e);
 				const l = look(e);
-				if (mine && l.words) letters.push(e);
+				if (mine && l.words) {
+					letters.push(e);
+					const c: Rgba | null = letter ? null : toRgba(getComputedStyle(e).color);
+					if (c && panes.length === 0) letter = [c[0], c[1], c[2]];
+				}
 				if (!mine && !inside(e, layer) && !inside(own, e) && (kind === "bar" ? scrolled(e) && (l.content || (wide && e !== document.body && e !== document.documentElement)) : l.content)) {
 					bad.push({ top: panes[panes.length - 1] ?? layer, panes, through: clear });
 					break;
 				}
 				if (mine && l.pane) panes.push(e); // last one = the outermost pane at this point
+				if (l.alpha > 0 && !l.color) letter = null; // on a picture: can't tell
+				if (l.color) ground = ground.map((v, n) => v + clear * l.alpha * (l.color as Rgb)[n]) as Rgb;
 				clear *= 1 - l.alpha;
+				if (clear < 0.15 && letter) {
+					grounds.push(apca(letter, ground.map((v) => v / (1 - clear)) as Rgb));
+					letter = null;
+					if (panes.length) outer = panes[panes.length - 1];
+				}
 				if (clear < 0.02) {
 					solid++;
 					break;
@@ -148,6 +164,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 			}
 		}
 	}
+	if (!bad.length && outer instanceof HTMLElement && lettersLost(grounds) && share(outer.getBoundingClientRect()) <= PAGE_SHARE) return [{ pane: outer, mark: "solid" }];
 	if (!bad.length) return solid === NX * NY ? [] : null; // solid all over, or nothing beneath it yet
 	const found = new Map<HTMLElement, Found>();
 	for (const b of bad.sort((x, y) => y.through - x.through)) {

@@ -29,6 +29,10 @@ export const cutsBlur = (s: BlurStyle, settled = false): boolean =>
 	s.backdropFilter !== "none" || s.filter !== "none" || s.mixBlendMode !== "normal" || s.clipPath !== "none" || s.maskImage !== "none" ||
 	(!settled && Number(s.opacity) < 0.98) || /opacity|filter|clip-path|mask/.test(s.willChange);
 
+/** letters all but gone on their own pane (a cookie box a style tinted, its text left behind) */
+export const LOST_LC = 25;
+export const lettersLost = (lcs: number[]): boolean => lcs.length >= 2 && lcs.filter((lc) => lc < LOST_LC).length >= 0.6 * lcs.length;
+
 export const luma = ([r, g, b]: Rgb): number => 0.2126 * (r / 255) ** 2.2 + 0.7152 * (g / 255) ** 2.2 + 0.0722 * (b / 255) ** 2.2;
 
 /** the pane's text decides the pane's tone: dark letters on dark glass are as lost as letters over letters */

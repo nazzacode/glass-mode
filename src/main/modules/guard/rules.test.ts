@@ -1,7 +1,7 @@
 // readable-layer rules (node --test)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cutsBlur, judge, toneFor } from "./rules.ts";
+import { cutsBlur, judge, lettersLost, toneFor } from "./rules.ts";
 
 const menu = { through: 1, blurred: false, canBlur: true, kind: "popup" as const };
 const plain = { backdropFilter: "none", filter: "none", opacity: "1", mixBlendMode: "normal", clipPath: "none", maskImage: "none", willChange: "auto" };
@@ -28,6 +28,11 @@ test("what cuts a blur off from the page", () => {
 test("a running fade cuts now, not once it's done", () => {
 	assert.equal(cutsBlur({ ...plain, opacity: "0.4" }), true);
 	assert.equal(cutsBlur({ ...plain, opacity: "0.4" }, true), false);
+});
+test("letters gone on their own pane", () => {
+	assert.equal(lettersLost([3, 8, 90]), true);
+	assert.equal(lettersLost([3, 80, 90]), false);
+	assert.equal(lettersLost([3]), false);
 });
 test("tone follows the text", () => {
 	const dark = [20, 20, 22] as [number, number, number], white = [250, 250, 250] as [number, number, number];

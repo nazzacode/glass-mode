@@ -15,6 +15,7 @@ THROUGH = 0.1        # unblurred: at most this much of what's beneath may show
 THROUGH_BLUR = 0.5   # blurred: the tint still has to carry the text
 TEXT, MARKS = 0.95, 0.9  # share of the characters, of the icons and logos, that stay as readable as they were
 HOVER = 6
+PREFS = {"ui.prefersReducedMotion": 1}  # carousels hold still between the native and the glass picture
 HOVERS = """JSON.stringify([...document.querySelectorAll('header a, header button, nav a, nav button, nav li, [role=banner] a')].map(e => e.getBoundingClientRect())
   .filter(r => r.width > 20 && r.height > 10 && r.top >= 0 && r.top < 160 && r.left >= 0 && r.right <= innerWidth).map(r => [r.left + r.width / 2, r.top + r.height / 2])
   .filter((p, i, a) => a.findIndex(q => Math.abs(q[0] - p[0]) < 30) === i).slice(0, %d))""" % HOVER
@@ -46,9 +47,9 @@ async def layers(pg, seen, when, shot):
                 (await pg.shot()).save(shot.with_name(f"{shot.name}.{l['kind']}-{explore.slug(l['label'])}.png"))
 
 
-async def page(pg, url, mode, out, native=False, settle=5):
+async def page(pg, url, mode, out, native=False, settle=6):
     with contextlib.suppress(asyncio.TimeoutError):  # one hanging tracker holds `complete` back for good
-        await asyncio.wait_for(pg.goto(url, 0), 25)
+        await asyncio.wait_for(pg.goto(url, 0, wait="interactive"), 20)
     await asyncio.sleep(settle)
     if await pg.wall():
         return {"wall": True, "ok": False}
@@ -95,17 +96,21 @@ async def run(xpi, out, urls, modes=("dark", "light"), native=False):
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for mode in modes:  # glass follows the desktop theme, and so does the site: both, together
-        for part in range(0, len(urls), 12):  # a fresh browser every dozen sites: one crash costs a dozen, not the run
-            async with lab.session(None if native else xpi, out / f"zen-{mode}.log", scheme=mode, extra_prefs={"ui.prefersReducedMotion": 1}) as pg:
-                for url in urls[part:part + 12]:
+        left = list(urls)
+        while left:  # a fresh browser every dozen sites, and after one that hung it
+            async with lab.session(None if native else xpi, out / f"zen-{mode}.log", scheme=mode, extra_prefs=PREFS) as pg:
+                for _ in range(min(12, len(left))):
+                    url, hung = left.pop(0), False
                     try:
-                        r = await asyncio.wait_for(page(pg, url, mode, out, native), 150)
+                        r = await asyncio.wait_for(page(pg, url, mode, out, native), 100)
+                    except asyncio.TimeoutError:
+                        r, hung = {"error": "hung", "ok": False}, True
                     except Exception as e:  # noqa: BLE001 — a dead site is a row, not the end of the run
                         r = {"error": f"{type(e).__name__}: {str(e)[:80]}", "ok": False}
                     rows.append({"url": url, "mode": mode, **r})
                     print(line(rows[-1]), flush=True)
                     (out / "readable.json").write_text(json.dumps(rows, indent=1))
-                    if "error" in r and "Timeout" in r["error"]:
+                    if hung:
                         break
     print(summary(rows))
     return rows

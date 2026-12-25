@@ -193,9 +193,9 @@ class Page:
         acts += [{"type": "keyUp", "value": k} for k in reversed(mods)]
         await self.actions({"type": "key", "id": "kbd", "actions": acts})
 
-    async def goto(self, url, settle=7, act=None):
+    async def goto(self, url, settle=7, act=None, wait="complete"):
         try:
-            await self.b.call("browsingContext.navigate", context=self.ctx, url=url, wait="complete")
+            await self.b.call("browsingContext.navigate", context=self.ctx, url=url, wait=wait)
         except RuntimeError as e:
             print(f"  nav: {e}")
         await asyncio.sleep(settle)

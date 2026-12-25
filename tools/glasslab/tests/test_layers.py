@@ -31,6 +31,14 @@ def seen(request, xpi, fixture_url, tmp_path_factory):  # noqa: F811
             r["left"] = await pg.eval("JSON.stringify(['side', 'blurred', 'caption', 'text'].filter(id => document.getElementById(id).dataset.tzFrost))")
             await pg.eval("scrollTo(0, 600)")
             await asyncio.sleep(0.6)
+            late = "document.head.append(Object.assign(document.createElement('style'), {textContent: '#%s{background:%s}'}))"
+            await asyncio.sleep(4)  # past the guard's last look by itself (5 s in)
+            await pg.eval("scrollTo(0, 650)")
+            await asyncio.sleep(0.6)
+            await pg.eval(late % ("bar3", "transparent"))  # a stylesheet clears a bar that was solid when it was judged
+            await asyncio.sleep(3)
+            await pg.eval("scrollTo(0, 700)")
+            await asyncio.sleep(0.6)
             r["scrolled"] = {l["label"].split("#")[-1]: l for l in await pg.probe("readable")}
             return r
     return asyncio.run(go())
@@ -67,6 +75,7 @@ def test_bar_frosts_only_once_content_is_under_it(seen):
     assert seen["still"] is None
     assert not readable.bad(seen["scrolled"]["bar"])
     assert not readable.bad(seen["scrolled"]["bar2"])
+    assert not readable.bad(seen["scrolled"]["bar3"])
 
 
 def test_the_rest_is_left_alone(seen):

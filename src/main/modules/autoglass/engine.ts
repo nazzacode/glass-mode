@@ -44,6 +44,7 @@ const mix = (top: Rgb | Rgba, a: number, under: Rgb): Rgb => [0, 1, 2].map((i) =
 export class AutoGlass {
 	/** told which side the page is on (glass follows it) and how far the engine dares to go */
 	constructor(private tell: (side: Side, level: Level) => void) {}
+	private canvasOurs = false;
 	private base: Rgb = [255, 255, 255];
 	private side: Side = "light";
 	private level: Level = "full";
@@ -92,6 +93,7 @@ export class AutoGlass {
 	private readPage(): void {
 		const root = document.documentElement;
 		const ours = ["tz-auto", "tz-initialized", "tz-opaque", "tz-tint"].filter((c) => root.classList.contains(c));
+		this.canvasOurs = root.classList.contains("tz-opaque"); // the plain canvas is an image layer: not a picture
 		root.classList.remove(...ours);
 		const still = [root, document.body];
 		const held = still.map((e) => [e.style.getPropertyValue("transition"), e.style.getPropertyPriority("transition")]);
@@ -122,8 +124,9 @@ export class AutoGlass {
 		for (const e of document.elementsFromPoint(x, y)) {
 			if (/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(e.tagName)) return undefined;
 			if (!(e instanceof HTMLElement)) continue;
-			if (getComputedStyle(e).backgroundImage !== "none") return undefined;
-			const c = e === document.documentElement || e === document.body ? toRgba(getComputedStyle(e).backgroundColor) : own(e);
+			const root = e === document.documentElement;
+			if (getComputedStyle(e).backgroundImage !== "none" && !(root && this.canvasOurs)) return undefined;
+			const c = root || e === document.body ? toRgba(getComputedStyle(e).backgroundColor) : own(e);
 			if (c && c[3] > 0.6 && neutral(c)) return c;
 		}
 		return null;

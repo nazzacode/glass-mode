@@ -44,12 +44,22 @@ const wipe = (e: HTMLElement): void => {
 	if (e.getRootNode() !== document) for (const p of ["background-color", "backdrop-filter"]) e.style.removeProperty(p);
 };
 
+/** judged and readable: not looked at again until it, or something in or around it, changes. For a while only: a stylesheet
+ *  can land late and clear a bar without a change to its element */
+const FRESH = 3000; // ms
+class Judged {
+	private at = new WeakMap<Element, number>();
+	has = (e: Element): boolean => performance.now() - (this.at.get(e) ?? Number.NEGATIVE_INFINITY) < FRESH;
+	add = (e: Element) => this.at.set(e, performance.now());
+	delete = (e: Element) => this.at.delete(e);
+}
+
 // ── when
 class Guard {
 	private observer?: MutationObserver;
 	private dirty = new Set<Element>();
 	private marked = new Set<HTMLElement>();
-	private done = new WeakSet<Element>(); // judged and readable: not looked at again until it, or something in or around it, changes
+	private done = new Judged();
 	private roots = new WeakSet<ShadowRoot>();
 	private due = false;
 	private swept = 0;
@@ -76,7 +86,7 @@ class Guard {
 
 	restyled = (): void => {
 		if (!this.observer) return;
-		this.done = new WeakSet();
+		this.done = new Judged();
 		for (const e of this.marked) if (e.isConnected) paint({ pane: e, mark: e.dataset.tzFrost as Mark }); // another theme, another tone
 		this.sweepSoon();
 	};
@@ -111,7 +121,7 @@ class Guard {
 	private again = (): void => {
 		this.marked.forEach(wipe); // another width, another layout: judge afresh
 		this.marked.clear();
-		this.done = new WeakSet();
+		this.done = new Judged();
 		this.sweepSoon();
 	};
 

@@ -54,7 +54,8 @@ def command():
     if os.environ.get("GLASSLAB_SYSTEM"):  # script access to extension pages (popup test)
         common.append("-remote-allow-system-access")
     if BROWSER == "zen":
-        return ["flatpak", "run", "--command=/app/zen/zen", APP, *common]
+        env = ["--env=MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1"] if os.environ.get("GLASSLAB_SYSTEM") else []  # Zen 1.27: the flag alone no longer does
+        return ["flatpak", "run", *env, "--command=/app/zen/zen", APP, *common]
     return [os.environ.get("GLASSLAB_FIREFOX", "firefox"), *common]
 
 

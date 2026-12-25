@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- glasslab fixture: a framework that owns <html> and drops attributes it didn't render (React full-document hydration
+     recovery: Next.js apps), so data-tz-glass, --tz-glass-alpha and the class all vanish. -->
+<html lang="en"><head><meta charset="utf-8"><title>Hydrate</title>
+<style>body { margin: 0; padding: 32px; background: #fff; color: #222; font: 16px sans-serif; }</style></head>
+<body><p>App shell.</p>
+<script>
+  // what React does when hydration fails: attributes it didn't render go; React 18 swaps the whole element
+  window.resetHtml = () => { const h = document.documentElement; for (const a of [...h.attributes]) h.removeAttribute(a.name); h.lang = 'en'; };
+  window.swapHtml = () => { const h = document.createElement('html'); h.lang = 'en'; h.append(...document.documentElement.childNodes); document.documentElement.replaceWith(h); };
+  window.swapBody = () => { const b = document.createElement('body'); b.innerHTML = '<main id="new" style="background:#f4f4f4;padding:20px"><p>Next page.</p></main>'; document.body.replaceWith(b); };
+</script>
+</body></html>

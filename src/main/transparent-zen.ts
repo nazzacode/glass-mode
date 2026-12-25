@@ -6,13 +6,13 @@ import { panelMode, togglePanel } from "./modules/Panel";
 type GlassReply = { theme: GlassTheme; opacity: number; text: string; enabled: boolean; siteOff: boolean };
 import { glassKey } from "./modules/GlassKeys";
 import { startFrost } from "./modules/Frost";
-import { mark, unmark } from "./modules/RootMarks";
+import { mark, setGlass, setProp, unmark } from "./modules/RootMarks";
+import { siteFor } from "../shared/Registry";
 import type { Browser } from "webextension-polyfill-ts";
 import type { ContentScripts, SupportedWebsite } from "../types/ContentScripts";
 import type { ExtensionSettings, SiteSpecificSetting } from "../types/ExtensionSettings";
 import type { Message } from "../types/Message";
 import { AutoGlass, toRgba } from "./modules/autoglass/engine";
-import { SupportedSite } from "./modules/SupportedSite";
 import { WebInspector } from "./modules/WebInspector";
 import "./transparent-zen.css";
 
@@ -36,13 +36,28 @@ function detectSite(sites: Array<SupportedWebsite>): Promise<SupportedWebsite | 
 	});
 }
 
+// run once <body> exists / once the document is parsed (at once if it already is). Never `load`: one hanging image or
+// tracker holds it back for good, and a page whose registry answer came after DOMContentLoaded stayed opaque
+function whenBody(f: () => void): void {
+	if (document.body) return f();
+	const observer = new MutationObserver(() => {
+		if (!document.body) return;
+		observer.disconnect();
+		f();
+	});
+	observer.observe(document, { childList: true, subtree: true });
+}
+const whenParsed = (f: () => void): void => {
+	if (document.readyState !== "loading") f();
+	else document.addEventListener("DOMContentLoaded", f, { once: true });
+};
+
 class TransparentZen {
 	private autoGlass = new AutoGlass();
 	private autoOn = false;
 	private siteStyle: SupportedWebsite | undefined; // registry entry when this page has a hand-made style
 	private siteStyleOn = false;
 	private opaque = false;
-	private supportedSite: SupportedSite | undefined;
 	private webInspector: WebInspector | undefined;
 	private transparentZenSettings: ExtensionSettings["transparentZenSettings"] | undefined;
 	private siteSpecificSettings: SiteSpecificSetting | null = null;
@@ -53,50 +68,85 @@ class TransparentZen {
 		this.initLoadingScreen();
 		this.initGlassKeys();
 		startFrost();
-		// biome-ignore format: readability
-		this.checkIfWebsiteAlreadySupported().then(contentScript => {
-			browser.storage.local.get("transparentZenSettings").then(async (settings) => {
-				this.transparentZenSettings = (settings as ExtensionSettings).transparentZenSettings;
-				// forced site glass, unless this page is the site's own-theme app (`glassUnless`, matched on <html>: present at document_start)
-				const own = contentScript && contentScript.glassUnless && document.documentElement.matches(contentScript.glassUnless);
-				this.siteGlass = contentScript && !own ? contentScript.glass : undefined;
-				// pre-auto builds persisted "dark" as the default → treat as auto until the user picks in the new popup
-				const s = this.transparentZenSettings;
-				this.applyGlass(s?.glassThemeV2 ? s.glassTheme : "auto", s?.glassOpacity);
-				// every page listens, styled or not, on or off: the popup must reach a page to switch it back on
-				this.initBrowserEvents();
-				if (!contentScript) {
-					console.info("Website is not supported by Glass Mode");
-					this.webInspector = new WebInspector(this.transparentZenSettings);
-					// lab/test hook (glasslab): same as switching auto glass on for this page
-					document.addEventListener("tz-auto-glass", () => {
-						this.setAuto(true);
-						this.setOpaque(false);
-					});
-					this.removeLoadingScreen();
-				} else {
-					console.info("Website is supported by Glass Mode");
-					this.siteStyle = contentScript;
-					this.supportedSite = new SupportedSite(this.removeLoadingScreen, this.initExtensionSettingsStyles.bind(this));
-					await this.supportedSite.initSupportedWebsite();
-				}
-				this.refresh();
-				this.initSiteSpecificSettings();
-			}).catch((error) => {
-				console.error("Error checking supported websites:", error);
-				this.removeLoadingScreen();
-			});
+		this.boot().catch((error) => {
+			console.error("Glass Mode:", error);
+			this.removeLoadingScreen();
 		});
 	}
 
-	private async checkIfWebsiteAlreadySupported(): Promise<SupportedWebsite | false> {
+	private async boot(): Promise<void> {
+		const [sites, settings] = await Promise.all([this.registry(), browser.storage.local.get("transparentZenSettings")]);
+		this.sites = sites;
+		this.transparentZenSettings = (settings as ExtensionSettings).transparentZenSettings;
+		// every page listens, styled or not, on or off: the popup must reach a page to switch it back on
+		this.initBrowserEvents();
+		// lab/test hook (glasslab), sites without a style only: same as switching auto glass on for this page
+		document.addEventListener("tz-auto-glass", () => {
+			if (this.siteStyle) return;
+			this.setAuto(true);
+			this.setOpaque(false);
+		});
+		await this.route();
+		this.initNavigation();
+		this.initSiteSpecificSettings();
+	}
+
+	private sites: Array<SupportedWebsite> = [];
+
+	private async registry(): Promise<Array<SupportedWebsite>> {
 		const response = await fetch(browser.runtime.getURL("data/ContentScripts.json"));
-		if (!response.ok) return false;
-		const { supportedWebsites: sites }: ContentScripts = await response.json();
-		const url = window.location.href;
-		const site = sites.find((s) => s.matches.some((m) => new RegExp(m).test(url))) ?? (await detectSite(sites));
+		return response.ok ? ((await response.json()) as ContentScripts).supportedWebsites : [];
+	}
+
+	// address → style. Runs at start and again whenever a single-page app changes the address without loading a page
+	// (google.com → /search, discord.com → /channels): the registry matches paths, so the answer can change.
+	private routed = 0;
+	private async route(): Promise<void> {
+		const turn = ++this.routed;
+		const site = siteFor(this.sites, window.location.href) ?? (await detectSite(this.sites));
+		if (turn !== this.routed) return; // a later address won
+		const first = turn === 1;
+		if (!first && site === this.siteStyle) return;
+		if (this.siteStyle) this.setSiteStyle(false);
+		this.siteStyle = site;
 		this.isSupportedWebsite = !!site;
-		return site ?? false;
+		// forced site glass, unless this page is the site's own-theme app (`glassUnless`, matched on <html>: present at document_start)
+		const own = site?.glassUnless && document.documentElement.matches(site.glassUnless);
+		this.siteGlass = own ? undefined : site?.glass;
+		this.applySettingsGlass();
+		if (site) whenBody(() => site === this.siteStyle && this.initExtensionSettingsStyles());
+		else {
+			if (!this.autoOn) unmark("tz-initialized");
+			this.webInspector ??= new WebInspector(this.transparentZenSettings as ExtensionSettings["transparentZenSettings"]);
+		}
+		this.refresh();
+		if (first) site ? whenParsed(() => this.removeLoadingScreen()) : this.removeLoadingScreen();
+	}
+
+	private initNavigation(): void {
+		const again = () => this.route();
+		// Navigation API (Firefox 147+): the only signal a content script gets for the page's own pushState
+		(window as { navigation?: EventTarget }).navigation?.addEventListener("currententrychange", again);
+		for (const e of ["popstate", "hashchange"]) window.addEventListener(e, again);
+		// back/forward cache: a frozen page misses every message and storage event → read the settings again on return
+		window.addEventListener("pageshow", async (e) => {
+			if (!e.persisted) return;
+			const s = (await browser.storage.local.get("transparentZenSettings")) as ExtensionSettings;
+			this.follow(s.transparentZenSettings);
+		});
+	}
+
+	private applySettingsGlass(): void {
+		// pre-auto builds persisted "dark" as the default → treat as auto until the user picks in the new popup
+		const s = this.transparentZenSettings;
+		this.applyGlass(s?.glassThemeV2 ? s.glassTheme : "auto", s?.glassOpacity);
+	}
+
+	private follow(next: ExtensionSettings["transparentZenSettings"] | undefined): void {
+		if (!next) return;
+		this.transparentZenSettings = next;
+		this.applySettingsGlass();
+		this.refresh();
 	}
 
 	private applyCustomBackgrounds(): void {
@@ -143,10 +193,7 @@ class TransparentZen {
 		// every switch (off everywhere / on this site, site-style list, auto glass + its lists) follows storage — one
 		// source of truth for every tab in every window; popup and panel only write settings
 		browser.storage.onChanged.addListener((changes) => {
-			const next = changes.transparentZenSettings?.newValue as ExtensionSettings["transparentZenSettings"] | undefined;
-			if (!next) return;
-			this.transparentZenSettings = next;
-			this.refresh();
+			this.follow(changes.transparentZenSettings?.newValue as ExtensionSettings["transparentZenSettings"] | undefined);
 		});
 		browser.runtime.onMessage.addListener((request: Message) => {
 			switch (request.action) {
@@ -376,12 +423,11 @@ class TransparentZen {
 	private applyGlass(theme?: "auto" | "dark" | "light", opacity?: number): void {
 		if (theme) this.glassTheme = theme;
 		const resolve = () => {
-			document.documentElement.dataset.tzGlass =
-				this.siteGlass ?? (this.glassTheme === "auto" ? (TransparentZen.lightScheme.matches ? "light" : "dark") : this.glassTheme);
+			setGlass(this.siteGlass ?? (this.glassTheme === "auto" ? (TransparentZen.lightScheme.matches ? "light" : "dark") : this.glassTheme));
 		};
 		resolve();
 		TransparentZen.lightScheme.onchange = resolve;
-		if (opacity !== undefined) document.documentElement.style.setProperty("--tz-glass-alpha", String(opacity / 100));
+		if (opacity !== undefined) setProp("--tz-glass-alpha", String(opacity / 100));
 	}
 
 	private initExtensionSettingsStyles(): void {

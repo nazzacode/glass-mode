@@ -1,6 +1,6 @@
 // auto glass engine: measures painted boxes + text in the page, applies classify.ts decisions as data attributes that
 // styles/shared/auto-glass.css maps onto glass.css tiers. One pass at start, then only mutated subtrees.
-import { mark, unmark } from "../RootMarks";
+import { dropProp, mark, setProp, unmark } from "../RootMarks";
 import { type Rgb, type Rgba, type Tier, classify, contentFirst, inkFor, inkRanks, neutral, parseColor, statusInk } from "./classify";
 
 const SKIP = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "TEMPLATE", "IMG", "VIDEO", "CANVAS", "IFRAME", "SVG", "PICTURE", "svg"]);
@@ -67,19 +67,25 @@ export class AutoGlass {
 		this.base = rgb(getComputedStyle(document.body).backgroundColor) ?? rgb(getComputedStyle(root).backgroundColor) ?? [255, 255, 255];
 		this.chars = { page: 0, pane: 0 };
 		this.process(document.body);
-		if (contentFirst(this.chars)) root.style.setProperty("--g-body", "var(--g-content-abs)");
+		if (contentFirst(this.chars)) setProp("--g-body", "var(--g-content-abs)");
 		// UI shown by stylesheet/animation changes produces no mutation (cookie banners, lazy panels) → two cheap re-scans
 		for (const ms of [1500, 4000]) setTimeout(() => this.observer && this.process(document.body), ms);
 		this.observer = new MutationObserver((ms) => {
 			// observer callbacks are already batched per microtask; rAF would stall in background/headless tabs
 			// only what changed: added elements (not their whole parent), attribute targets; text → its parent
 			for (const m of ms) {
+				if (m.target === root) continue; // <body> swapped: its new one is queued below
 				if (m.type !== "childList") this.queue.add(m.target as Element);
 				else for (const n of m.addedNodes) this.queue.add(n.nodeType === 1 ? (n as Element) : (n.parentElement as Element));
 			}
+			if (document.body && document.body !== body) {
+				body = document.body; // Turbo, htmx boosts: every link swaps the whole <body>
+				this.queue.add(body);
+			}
 			this.flush();
 		});
-		this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH });
+		let body = document.body;
+		this.observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH });
 		const ms = performance.now() - t0;
 		root.dataset.tzAutoMs = ms.toFixed(1);
 		return ms;
@@ -89,7 +95,7 @@ export class AutoGlass {
 		this.observer?.disconnect();
 		this.observer = undefined;
 		unmark("tz-auto");
-		document.documentElement.style.removeProperty("--g-body");
+		dropProp("--g-body");
 		for (const el of document.querySelectorAll<HTMLElement>("[data-tz-tier], [data-tz-ink], [data-tz-bg], [data-tz-fg]")) {
 			for (const k of ["tzTier", "tzInk", "tzBg", "tzFg", "tzSig", "tzFgSig"]) delete el.dataset[k];
 		}

@@ -14,7 +14,7 @@
 		{
 			"name": "Substack",
 			"matches": [
-				"[^ ]*://[^ ]*.?substack.com/[^ ]*"
+				"^https?://([a-z0-9-]+\\.)*substack\\.com/"
 			],
 			"css": [
 				"./styles/websites/substack.css"
@@ -26,7 +26,7 @@
 		{
 			"name": "YouTube",
 			"matches": [
-				"[^ ]*://www.youtube.com/[^ ]*"
+				"^https?://www\\.youtube\\.com/"
 			],
 			"css": [
 				"./styles/websites/youtube.css"
@@ -116,7 +116,7 @@
 		{
 			"name": "Gmail",
 			"matches": [
-				"[^ ]*://mail.google.com/[^ ]*"
+				"^https?://mail\\.google\\.com/"
 			],
 			"css": [
 				"./styles/websites/mail.google.css"
@@ -171,7 +171,8 @@
 		{
 			"name": "Notion",
 			"matches": [
-				"^https?://([a-z0-9-]+\\.)?notion\\.(so|site)/"
+				"^https?://([a-z0-9-]+\\.)?notion\\.(so|site)/",
+				"^https?://app\\.notion\\.com/"
 			],
 			"css": [
 				"./styles/websites/notion.css"
@@ -204,7 +205,7 @@
 		{
 			"name": "Google Calendar",
 			"matches": [
-				"[^ ]*://calendar.google.com/[^ ]*"
+				"^https?://calendar\\.google\\.com/"
 			],
 			"css": [
 				"./styles/websites/calendar.google.css"
@@ -215,7 +216,7 @@
 		{
 			"name": "Spotify",
 			"matches": [
-				"[^ ]*://open.spotify.com/[^ ]*"
+				"^https?://open\\.spotify\\.com/"
 			],
 			"css": [
 				"./styles/websites/open.spotify.css"
@@ -227,7 +228,7 @@
 		{
 			"name": "Readwise Reader",
 			"matches": [
-				"[^ ]*://read.readwise.io/[^ ]*"
+				"^https?://read\\.readwise\\.io/"
 			],
 			"css": [
 				"./styles/websites/read.readwise.css"
@@ -238,7 +239,7 @@
 		{
 			"name": "Claude",
 			"matches": [
-				"[^ ]*://claude.ai/[^ ]*"
+				"^https?://claude\\.ai/"
 			],
 			"css": [
 				"./styles/websites/claude.ai.css"

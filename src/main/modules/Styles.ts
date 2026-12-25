@@ -2,12 +2,12 @@ import type { Browser } from "webextension-polyfill-ts";
 
 declare const browser: Browser;
 
-// Ask the worker to inject into *this* tab. If the worker can't see a tab for us
-// (headless/WebDriver contexts), fall back to a <link> to the packaged stylesheet.
+// Ask the worker to inject into *this* tab. Anything but a clear yes (no tab: headless/WebDriver contexts; worker not up,
+// insertion refused) → a <link> to the packaged stylesheet, never silently no style.
 export async function insertStyles(filePath?: string, domains?: Array<string>): Promise<void> {
 	if (!filePath) return;
 	const response = await browser.runtime.sendMessage({ action: "insertStyles", filePath, domains }).catch(() => null);
-	if (!response?.noTab || document.querySelector(`link[data-tz-file="${filePath}"]`)) return;
+	if (response?.ok || document.querySelector(`link[data-tz-file="${filePath}"]`)) return;
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
 	link.href = browser.runtime.getURL(filePath);

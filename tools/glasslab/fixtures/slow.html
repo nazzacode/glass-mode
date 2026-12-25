@@ -1,0 +1,6 @@
+<!doctype html>
+<!-- glasslab fixture: a page whose `load` never fires while the test looks (one image hangs: ads, trackers, long polls).
+     DOMContentLoaded is early. Glass must not wait for `load`. The server hangs /hang/* (tests/test_reliability.py). -->
+<html lang="en"><head><meta charset="utf-8"><title>Slow load</title>
+<style>body { margin: 0; padding: 32px; background: #fff; color: #222; font: 16px sans-serif; }</style></head>
+<body><p>Parsed at once, loaded never.</p><img src="/hang/pixel.png" alt=""></body></html>

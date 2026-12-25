@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
 from .shots import ref
-from .suite import DEFAULT_ALPHA, MODES, load_screens
+from .suite import DEFAULT_ALPHA, MODES
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
@@ -65,6 +65,11 @@ def parse_key(key):
     head, mode, a = key.rsplit(".", 2)
     screen, _, state = head.partition("~")
     return screen, state or None, mode, int(a)
+
+
+def all_screens():
+    """every screen, also those whose recorded page is on another machine: their numbers are in the baseline"""
+    return json.loads((Path(__file__).parent / "screens.json").read_text())["screens"]
 
 
 def site_for(url, reg):
@@ -559,7 +564,7 @@ def readme_md(c):
 def main(run=None, out=None):
     out = Path(out or SITE)
     out.mkdir(parents=True, exist_ok=True)
-    reg, screens, numbers, rp = registry(), load_screens(), load_numbers(run), repo()
+    reg, screens, numbers, rp = registry(), all_screens(), load_numbers(run), repo()
     c = context(reg, screens, numbers, load_tiles(out / "tests", screens, numbers), load_shots(out / "shots", screens), rp)
     (out / "index.html").write_text(render(c))
     readme = ROOT / "README.md"

@@ -26,3 +26,8 @@ body :where(:not(button, button *, .or-button--display-default, .or-button--disp
 	background-color: var(--g-fill) !important;
 	color: var(--g-fg) !important;
 }
+/* floating boxes (cookie choice, toasts) lie over page text: the clear-all rule above must not reach them */
+:root[data-tz-glass] .fixed .bg-background.shadow-lg {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}

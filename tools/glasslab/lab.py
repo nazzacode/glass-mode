@@ -88,8 +88,10 @@ def setup(xpi, scheme="dark", extra_prefs=None, also=()):
 
 def drop_google(db):
     """Google ends a login it sees in several browsers at once, and the lab's is a copy of the user's own (2026-12-25: a
-    four-port run signed it out) → signed-in Google screens only with GLASSLAB_GOOGLE=1, one port, nothing beside it"""
-    db.execute("delete from moz_cookies where host like '%.google.com' or host like '%.google.co.uk' or host like '%.youtube.com' or host in ('google.com', 'youtube.com')")
+    four-port run signed it out) → signed-in Google screens only with GLASSLAB_GOOGLE=1, one port, nothing beside it.
+    Kept: the cookie-choice cookies (no login in them), or every page is "Before you continue" instead of the site"""
+    db.execute("delete from moz_cookies where name not in ('SOCS', 'CONSENT') and (host like '%.google.com' or "
+               "host like '%.google.co.uk' or host like '%.youtube.com' or host in ('google.com', 'youtube.com'))")
     db.commit()
 
 

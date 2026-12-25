@@ -8,7 +8,7 @@ Private notes (site list, launch kit): `launch/` (gitignored, local).
 ## Now
 - [x] Readable layers everywhere (runtime guard), auto glass on ordinary sites with a safe fallback, one-page architecture: on branch `portfolio/glass`
 - [x] Reliability, desktop balance, coverage: on branch `portfolio/glass`, waiting for merge + release
-- [ ] Google screens (Gmail, Calendar, Drive, Gemini): not re-tested since 2026-12-25, the lab's copied login was ended by Google. Gemini's sidebar + menus are a new React island with solid rgb(31,31,31) panels; Drive: print sheet `.g-Yd`, tooltip; Calendar: `.gb_ed` tooltip. The lab never copies a Google login again: needs a test account or a look by hand
+- [ ] Google screens (Gmail, Calendar, Drive): not re-tested since 2026-12-25, the lab's copied login was ended by Google. The lab never copies a Google login again: needs a test account or a look by hand. Drive's toast `.g-Yd` and the Google bar's tooltip `.gb_ed` are fixed by rule, not seen open
 - [/] Fix every fail from the strict full-suite run (2026-11-16) — see "Lab backlog" below @glass-backlog 2026-11-17
 - [ ] Crawl every covered site (`./glasslab crawl NAME URL`), fix leftover-surface tables; add crawl entry URLs to screens.json
 - [ ] Crawl: open non-link item views (issue peek, row expanders, settings tabs) — biggest remaining blind spot
@@ -46,7 +46,7 @@ Look at each render first: the slab rule is new, a hit may be an image/brand are
 - [ ] notion careers/what's new: 5–9 % slab
 - [ ] substack home: white-on-light fixed (1.0.13, --g-inverse); left: 42 % of text on photos trips exempt-share gate (feed), red menu label Lc 45/46
 - [ ] linear issue page: contrast 16 % light
-- [ ] gemini: hidden layer contrast 78 %
+- [ ] gemini: an open chat not looked at since the redesign (the account has none); dark page theme only simulated
 - [ ] x profile 5 % slab · discord login 2 % slab · youtube music menu see-through .68 (unblurred)
 - [ ] autoglass: bbc 6 % slab + contrast 82 % light; mdn `<details>` 4 % slab, code-example layers 83 %; onthemarket contrast 88 %
 - [ ] slider extremes (α .10/.90) fail widely (gcal, gmail, reader, claude, substack): user's trade below default, review after taste votes

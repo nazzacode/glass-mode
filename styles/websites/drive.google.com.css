@@ -94,3 +94,10 @@ h1 {
 [class*="Kk7lMc-pHHuId-Ec-w"] {
 	color: var(--g-fg) !important;
 }
+
+/* toast ("Moved to bin · Undo"): built from the page's text colour as its background, which is light on dark glass */
+:root .g-Yd.g-Yd {
+	background-color: var(--g-popover) !important;
+	color: var(--g-fg) !important;
+	backdrop-filter: var(--g-blur);
+}

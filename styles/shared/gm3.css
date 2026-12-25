@@ -7,6 +7,9 @@
 
 :root,
 :root * {
+	/* tooltips of the Google bar (apps, account): their own two colours */
+	--og-tooltip-background-color: var(--g-popover) !important;
+	--og-tooltip-color: var(--g-fg) !important;
 	/* frame: let body's --g-frame show */
 	--gm3-sys-color-background: transparent !important;
 	--gm3-sys-color-surface-container-low: transparent !important;

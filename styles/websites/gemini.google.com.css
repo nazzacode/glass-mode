@@ -71,12 +71,70 @@
 }
 
 /* regions */
-bard-sidenav[role="navigation"] {
+bard-sidenav {
 	background-color: transparent !important;
 }
 bard-sidenav-content {
 	background-color: var(--g-content) !important;
 }
 .cdk-overlay-pane :is(.mat-mdc-menu-panel, .mat-mdc-select-panel, .mat-mdc-autocomplete-panel, .mat-mdc-dialog-surface) {
+	backdrop-filter: var(--g-blur);
+}
+
+/* The sidebar, the menus, the search dialog and the start-page notice are a separate React app inside Gemini with its own
+   palette: hashed names, light values on :root, dark ones on wrapper classes (.x11bkym0.x11bkym0, no !important). Only the
+   tokens are mapped, no class rules: when Google's next build renames them, those parts go back to Google's own solid
+   and readable look instead of half of each. New names: search the page's sheets for "#1f1f1f" and "#0f0f0f". */
+:root,
+.theme-host,
+.x11bkym0,
+.xmtc9b4,
+.x16n9wrh,
+.x10h6wm1 {
+	/* surfaces */
+	--x1lxru9b: var(--g-popover) !important; /* menus, dialogs, cards (sidebar: rule below) */
+	--xhrugro: transparent !important; /* page + the fades over scrolled lists */
+	--x12ijoim: transparent !important;
+	--xzkn3nr: transparent !important;
+	--xes8i4n: var(--g-fill) !important;
+	--x1diqisq: var(--g-fill) !important;
+	--x1oyaoqk: var(--g-fill) !important;
+	--xr86lwc: var(--g-fill-selected) !important;
+	--x1luvofi: var(--g-scrim) !important;
+
+	/* text + lines */
+	--x13pcbat: var(--g-fg) !important;
+	--xjzgp2m: var(--g-fg) !important;
+	--x183vj29: var(--g-fg) !important;
+	--xeluwi7: var(--g-fg) !important;
+	--xxvc16v: var(--g-fg-2) !important;
+	--xuw4o75: var(--g-fg-3) !important;
+	--xzzcrc8: var(--g-fg-3) !important;
+	--x1ht9wpk: var(--g-line) !important;
+	--xun3vkn: var(--g-line) !important;
+	--x10pk9ts: var(--g-line) !important;
+
+	/* accents */
+	--x1uyhldl: var(--g-blue) !important;
+	--xzvoup2: var(--g-red) !important;
+	--xl57qxa: var(--g-green) !important;
+	/* glow behind the input, upgrade pill: Google's dark set on dark glass, its light set on light glass */
+	--xizc69u: #1f3b9b !important;
+	--x15344xe: #192967 !important;
+	--xxlnocg: #dcf1ff !important;
+}
+:root[data-tz-glass="light"],
+:root[data-tz-glass="light"] :is(.theme-host, .x11bkym0, .xmtc9b4, .x16n9wrh, .x10h6wm1) {
+	--xizc69u: #9dd2ff !important;
+	--x15344xe: #dcf1ff !important;
+	--xxlnocg: #001d35 !important;
+}
+/* the sidebar paints the menu colour itself → frame, like every other sidebar; its 13px muted text needs the full ink there */
+[data-test-id="side-nav"] {
+	--x1lxru9b: transparent !important;
+	--xxvc16v: var(--g-fg) !important;
+}
+.theme-host :is([role="menu"], [role="dialog"]),
+body > * :is([role="menu"], [role="dialog"]) {
 	backdrop-filter: var(--g-blur);
 }

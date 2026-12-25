@@ -4,6 +4,14 @@ Installed copies update themselves within a day (about:addons → Check for Upda
 
 ## Next
 
+**The popup is made of the glass it controls.** Same colours as the pages, no blue; it follows light and dark and shows the
+level as you drag. Switching glass off no longer folds it up. The panel on Alt+Shift+G matches.
+
+Three faults in it are fixed. A level set just before clicking away was lost. On a busy computer it opened as an empty strip
+and jumped to size. It loaded a code editor it did not need.
+
+New icon: a pair of glasses, drawn for 16 px, one version for light toolbars and one for dark.
+
 Menus can always be read. A menu that opens inside a frosted bar can't blur the page behind it, so the page showed
 through its text. Glass Mode now checks every menu, dialog, tooltip and sticky bar as it appears, on every site with
 glass, and makes it frosted or solid enough.

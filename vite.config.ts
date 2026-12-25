@@ -6,6 +6,7 @@ export default defineConfig({
 	root: "src/",
 	base: "",
 	build: {
+		target: "es2022", // popup.ts awaits at the top level
 		sourcemap: true,
 		outDir: "dist",
 		emptyOutDir: true,

@@ -1,51 +1,33 @@
-/* the product's own glass tokens (styles/shared/glass.css), solid: browsers paint popups opaque */
-:root {
-	color-scheme: dark;
-	--bg: #16161a;
-	--raised: #26262c;
-	--fg: #f2f2f5;
-	--fg-2: #a8a8b0;
-	--line: rgba(255, 255, 255, 0.1);
-	--fill: rgba(255, 255, 255, 0.06);
-	--fill-hover: rgba(255, 255, 255, 0.1);
-	--accent: #0a84ff;
-	--on-accent: #fff;
-	--accent-fill: #0070e0; /* white label on it: 4.8:1 */
-	--link: #9ccbff;
-}
+/* the popup is one more pane of the product's glass: tokens from styles/shared/glass.css, mode and level as on the pages */
+@import "../../styles/shared/glass.css";
+@import "../shared/controls.css";
 
-@media (prefers-color-scheme: light) {
-	:root {
-		color-scheme: light;
-		--bg: #f2f2f5;
-		--raised: #fff;
-		--fg: #1c1c20;
-		--fg-2: #5c5c64;
-		--line: rgba(0, 0, 0, 0.1);
-		--fill: rgba(0, 0, 0, 0.05);
-		--fill-hover: rgba(0, 0, 0, 0.09);
-		--accent: #0a6fdc;
-		--link: #0a5cb8;
-	}
+/* browsers paint popups opaque: nothing of the desktop can come through. So the pane lies on a still, grey picture of one,
+   and the level shows as it does on a page. Stops chosen so text keeps 4.5:1 from 10 % to 90 % (tests/test_popup.py) */
+:root {
+	--desk: radial-gradient(90% 70% at 88% 0, #7d848d, transparent), radial-gradient(80% 60% at 0 100%, #5b6169, transparent), #33363c;
+	color-scheme: dark;
+	font: 13px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-tz-glass="light"] {
+	--desk: radial-gradient(90% 70% at 88% 0, #d9dde2, transparent), radial-gradient(80% 60% at 0 100%, #c3c8ce, transparent), #a9afb7;
+	color-scheme: light;
 }
 
 * {
 	box-sizing: border-box;
 }
-
 body {
 	width: 320px;
 	margin: 0;
-	background: var(--bg);
-	color: var(--fg);
-	font: 13px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+	color: var(--g-fg);
+	background: linear-gradient(var(--g-popover), var(--g-popover)), var(--desk);
 }
-
 .popup {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
-	padding: 16px;
+	gap: 14px;
+	padding: 14px 16px;
 }
 section {
 	display: flex;
@@ -54,8 +36,12 @@ section {
 }
 .look,
 footer {
-	padding-top: 16px;
-	border-top: 1px solid var(--line);
+	padding-top: 14px;
+	border-top: 1px solid var(--g-line);
+}
+/* off everywhere: the same popup, its controls asleep. Nothing moves under the pointer */
+.asleep {
+	opacity: 0.4;
 }
 
 header,
@@ -67,10 +53,21 @@ header,
 	min-height: 20px;
 }
 h1 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	margin: 0;
 	font-size: 13px;
 	font-weight: 500;
-	color: var(--fg-2);
+	color: var(--g-fg-2);
+}
+h1 svg {
+	width: 22px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
 }
 h2 {
 	margin: 0;
@@ -83,27 +80,39 @@ h2 {
 }
 .note {
 	margin: 0;
-	color: var(--fg);
+	color: var(--g-fg);
 }
 .small {
 	font-size: 12px;
-	color: var(--fg-2);
+	color: var(--g-fg-2);
 }
 output {
-	color: var(--fg-2);
+	color: var(--g-fg-2);
 	font-variant-numeric: tabular-nums;
+}
+legend {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.segments input {
+	position: absolute;
+	opacity: 0;
 }
 
 /* a job is running: movement, not a percentage nobody can know */
 .bar {
+	--wash: color-mix(in srgb, var(--g-fg) 16%, transparent);
 	height: 3px;
 	border-radius: 2px;
-	background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat var(--fill-hover);
+	background: linear-gradient(90deg, transparent, var(--g-fg), transparent) 0 0 / 40% 100% no-repeat var(--wash);
 	animation: run 1.6s linear infinite;
 }
 .bar.waiting {
 	animation: none;
-	background: var(--fill-hover);
+	background: var(--wash);
 }
 @keyframes run {
 	from {
@@ -116,132 +125,57 @@ output {
 @media (prefers-reduced-motion: reduce) {
 	.bar {
 		animation: none;
-		background: var(--accent);
+		background: var(--g-fg-2);
 	}
-}
-
-input[type="range"] {
-	width: 100%;
-	margin: 0;
-	accent-color: var(--accent);
-}
-
-.segments {
-	display: flex;
-	gap: 2px;
-	margin: 0;
-	padding: 2px;
-	border: 0;
-	background: var(--fill);
-	border-radius: 8px;
-}
-.segments legend {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-}
-.segments label {
-	flex: 1;
-	cursor: pointer;
-}
-.segments input {
-	position: absolute;
-	opacity: 0;
-}
-.segments span {
-	display: block;
-	padding: 4px 0;
-	text-align: center;
-	border-radius: 6px;
-	color: var(--fg-2);
-}
-.segments input:checked + span {
-	background: var(--raised);
-	color: var(--fg);
-	box-shadow: 0 0 0 1px var(--line);
-}
-.segments input:focus-visible + span {
-	outline: 2px solid var(--accent);
-}
-
-.toggle {
-	all: unset;
-	position: relative;
-	flex: none;
-	width: 34px;
-	height: 20px;
-	border-radius: 10px;
-	background: var(--fill-hover);
-	cursor: pointer;
-	transition: background 0.15s;
-}
-.toggle::after {
-	content: "";
-	position: absolute;
-	top: 2px;
-	left: 2px;
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-	transition: transform 0.15s;
-}
-.toggle.active {
-	background: var(--accent);
-}
-.toggle.active::after {
-	transform: translateX(14px);
-}
-.toggle:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-.toggle:disabled {
-	cursor: default;
 }
 
 .action {
 	font: inherit;
 	font-weight: 500;
-	color: var(--fg);
-	background: var(--fill);
-	border: 1px solid var(--line);
+	color: var(--g-fg);
+	background: color-mix(in srgb, var(--g-fg) 10%, transparent);
+	border: 0;
 	border-radius: 8px;
 	padding: 7px 12px;
 	cursor: pointer;
 }
-.action:hover {
-	background: var(--fill-hover);
+.action:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.action:enabled:hover {
+	background: color-mix(in srgb, var(--g-fg) 16%, transparent);
 }
 .action.primary {
-	color: var(--on-accent);
-	background: var(--accent-fill);
-	border-color: transparent;
+	color: rgb(var(--g-rgb));
+	background: color-mix(in srgb, var(--g-fg) 88%, transparent);
 }
-.action.primary:hover {
-	filter: brightness(1.1);
+.action.primary:enabled:hover {
+	background: var(--g-fg);
 }
 .action:focus-visible,
 .link:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--g-fg);
 	outline-offset: 2px;
 }
 
 .link {
+	align-self: flex-start;
 	font: inherit;
-	color: var(--link);
+	color: var(--g-fg-2);
 	background: none;
 	border: 0;
+	border-radius: 3px;
 	padding: 0;
 	cursor: pointer;
 	text-align: left;
-	text-decoration: none;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--g-fg) 30%, transparent);
+	text-underline-offset: 3px;
 }
 .link:hover {
-	text-decoration: underline;
+	color: var(--g-fg);
+	text-decoration-color: currentColor;
 }
 
 footer {

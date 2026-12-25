@@ -29,6 +29,7 @@ def panel(xpi, fixture_url, tmp_path_factory):  # noqa: F811
             await pg.eval(f"{ROOT}.querySelector('[data-theme=light]').click()")
             await asyncio.sleep(0.8)
             r["mode"] = await pg.eval("document.documentElement.dataset.tzGlass")
+            r["ink"] = await pg.eval(f"getComputedStyle({ROOT}.querySelector('.card')).color")
             r["report"] = await pg.eval(f"{ROOT}.querySelector('a[href*=issues]')?.href ?? ''")
             await pg.keys(KEY["Escape"])
             await asyncio.sleep(0.4)
@@ -51,6 +52,10 @@ def test_slider_sets_opacity_everywhere(panel):
 
 def test_mode_buttons(panel):
     assert panel["mode"] == "light"
+
+
+def test_panel_wears_the_mode_it_sets(panel):
+    assert panel["ink"] == "rgb(28, 28, 30)"                 # glass.css --g-fg, light
 
 
 def test_report_link_and_escape(panel):

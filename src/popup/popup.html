@@ -1,7 +1,14 @@
 <!doctype html>
-<html class="tz-initialized">
+<html>
   <head>
     <meta charset="UTF-8" />
+    <!-- until the settings are read: an empty pane as big as the usual popup. Here, not in popup.css: a slow computer
+         shows the popup before that file is in, and it opened as a sliver -->
+    <style>
+      :root:not([data-tz-glass]) { width: 320px; min-height: 272px; background: #26262c; }
+      :root:not([data-tz-glass]) body { width: 320px; min-height: 272px; margin: 0; background: none; }
+      @media (prefers-color-scheme: light) { :root:not([data-tz-glass]) { background: #fafafc; } }
+    </style>
     <link rel="stylesheet" href="popup.css" />
     <script src="popup.ts" type="module" defer></script>
   </head>

@@ -177,3 +177,14 @@ def test_state_class_recolour_is_reread(modern):
 def test_stacked_id_important_rules_still_get_glass(docs):
     """cookie widgets (#ccc #consent { … !important }): background AND text both remapped, never just one"""
     assert docs["banner"].startswith("rgba(") and docs["banner_fg"] == "rgb(28, 28, 30)", (docs["banner"], docs["banner_fg"])
+
+
+def test_a_bare_text_page_follows_the_browser(xpi, fixture_url, tmp_path):  # noqa: F811
+    """no paint, no styles: the browser's own canvas says which side it is"""
+    async def go():
+        async with lab.session(xpi, tmp_path / "browser.log", scheme="dark") as pg:
+            await pg.goto(fixture_url("plain.txt"), settle=1)
+            await pg.eval(START)
+            await asyncio.sleep(1)
+            return await pg.eval("document.documentElement.dataset.tzGlass")
+    assert asyncio.run(go()) == "dark"

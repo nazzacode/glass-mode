@@ -209,7 +209,7 @@ class Guard {
 	};
 
 	/** what a change didn't name (a class on <body>, content sliding under a bar): hit-test the window on a grid. Rows hug
-	 *  the edges too: bars are 40–64 px, an even grid steps over them */
+	 *  the edges too: bars are 40–64 px, an even grid steps over them, and often two are stacked */
 	private sweep(): void {
 		forget();
 		const seen = new Set<Element>();
@@ -221,7 +221,7 @@ class Guard {
 			this.follow(s);
 			return top(x, y, s) ?? e;
 		};
-		for (const y of [12, 36, ...[1, 2, 3, 4, 5].map((j) => (innerHeight * j) / 6), innerHeight - 36, innerHeight - 12])
+		for (const y of [12, 36, 80, ...[1, 2, 3, 4, 5].map((j) => (innerHeight * j) / 6), innerHeight - 36, innerHeight - 12])
 			for (let i = 1; i <= 7; i++)
 				for (let e = top((innerWidth * i) / 8, y, document); e && e !== document.body && !seen.has(e); e = up(e)) {
 					seen.add(e);

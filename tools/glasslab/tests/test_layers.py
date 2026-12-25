@@ -66,6 +66,7 @@ def test_letters_lost_on_their_own_pane(seen):
 def test_bar_frosts_only_once_content_is_under_it(seen):
     assert seen["still"] is None
     assert not readable.bad(seen["scrolled"]["bar"])
+    assert not readable.bad(seen["scrolled"]["bar2"])
 
 
 def test_the_rest_is_left_alone(seen):

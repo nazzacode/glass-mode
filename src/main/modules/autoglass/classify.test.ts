@@ -73,6 +73,7 @@ test("ink on thin glass: frame text moves up one rank; small text never gets the
 	assert.equal(inkFor(2, "page", 15), 1);
 	assert.equal(inkFor(3, "clear", 20), 2);
 	assert.equal(inkFor(3, "content", 13), 2);
+	assert.equal(inkFor(2, "content", 12), 1); // small print
 	assert.equal(inkFor(3, "content", 18), 2);
 	assert.equal(inkFor(3, "content", 24), 3); // APCA Lc45 tier = large text
 	assert.equal(inkFor(2, "popover", 13), 2);

@@ -89,7 +89,7 @@ export const pageBase = (surfaces: (Rgba | null)[], canvas: Side): { side: Side;
 	const bare: Rgb = canvas === "dark" ? [28, 27, 34] : [255, 255, 255];
 	const all = surfaces.map((c): Rgb => (c ? [c[0], c[1], c[2]] : bare));
 	const lights = all.filter((c) => sideOf(c) === "light").length;
-	const side: Side = lights * 2 >= all.length ? "light" : "dark";
+	const side: Side = all.length === 0 ? canvas : lights * 2 >= all.length ? "light" : "dark";
 	const count = new Map<string, { n: number; c: Rgb }>();
 	for (const c of all.filter((c) => sideOf(c) === side)) {
 		const k = c.join();
@@ -102,9 +102,9 @@ export const pageBase = (surfaces: (Rgba | null)[], canvas: Side): { side: Side;
  *  canvas, a pseudo-element → its colour is the site's */
 export const foreignInk = (text: Rgb, side: Side, base: Rgb): boolean => sideOf(text) === side && apca(text, base) < 30;
 
-/** ink for a rank where the text sits: on frame glass (no pane under it) one rank stronger; the tertiary ink only for
+/** ink for a rank where the text sits: small print, and text on frame glass (no pane under it) one rank stronger; the tertiary ink only for
  *  large text (≥ 24px) — glass.css floors are calibrated for fg-2 labels; fg-3 needs size (APCA Lc45 large-text tier) */
 export const inkFor = (rank: number, surface: Tier | "page", px: number): number => {
-	const r = surface === "page" || surface === "clear" || surface === "chrome" ? Math.max(1, rank - 1) : rank;
+	const r = px < 13 || surface === "page" || surface === "clear" || surface === "chrome" ? Math.max(1, rank - 1) : rank;
 	return r === 3 && px < 24 ? 2 : r;
 };

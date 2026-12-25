@@ -113,7 +113,7 @@ real sites.
 
 - **Hidden UI** (`explore.py`, after each screen, default slider, every mode): finds controls that reveal UI
   (`aria-haspopup`, `aria-expanded=false`, comboboxes, search fields), activates each with real input (BiDi), diffs what
-  became visible, and scores each floating layer like a screen + **opacity**: a layer over page text needs ≥ 0.80
+  became visible, and scores each floating layer like a screen + **opacity**: a layer over page text needs ≥ 0.89
   or a blur that reaches the page; a drawer over clear glass may stay thin. Read-only by construction: never
   navigation links, submit buttons, or labels matching `DANGER` (send, delete, archive, buy, sign out, …); search fields
   get typed text, never Enter. Restores via Escape → re-clicking an expanded toggle → blur → reload. Rows

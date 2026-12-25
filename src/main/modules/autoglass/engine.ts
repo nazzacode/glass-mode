@@ -93,7 +93,9 @@ export class AutoGlass {
 		const root = document.documentElement;
 		const ours = ["tz-auto", "tz-initialized", "tz-opaque", "tz-tint"].filter((c) => root.classList.contains(c));
 		root.classList.remove(...ours);
-		root.style.setProperty("transition", "none", "important"); // else a fading background is read halfway
+		const still = [root, document.body];
+		const held = still.map((e) => [e.style.getPropertyValue("transition"), e.style.getPropertyPriority("transition")]);
+		for (const e of still) e.style.setProperty("transition", "none", "important"); // else a fading background is read halfway
 		const probe = document.body.appendChild(document.createElement("i"));
 		probe.style.cssText = "position:fixed;left:-9px;width:1px;height:1px;background:Canvas";
 		const canvas = (toRgba(getComputedStyle(probe).backgroundColor)?.[0] ?? 255) < 128 ? "dark" : "light";
@@ -106,8 +108,8 @@ export class AutoGlass {
 				if (c !== undefined) seen.push(c);
 			}
 		root.classList.add(...ours);
-		void getComputedStyle(root).backgroundColor; // settle before transitions come back
-		root.style.removeProperty("transition");
+		for (const e of still) void getComputedStyle(e).backgroundColor; // settle before transitions come back
+		still.forEach((e, i) => (held[i][0] ? e.style.setProperty("transition", held[i][0], held[i][1]) : e.style.removeProperty("transition")));
 		const page = pageBase(seen, canvas);
 		const turned = page.side !== this.side;
 		this.side = page.side;

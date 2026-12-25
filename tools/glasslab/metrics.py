@@ -6,7 +6,7 @@ from PIL import Image
 
 TARGETS = {"contrast": 0.9, "surface": 0.9, "text": 0.85, "exempt_max": 0.1, "slab_max": 0.02}
 BLUR_ALPHA = 0.5        # frosted layer: blur hides the shapes beneath, the tint only has to carry contrast
-LAYER_ALPHA = 0.8       # menus/dialogs/suggestions: below this the page behind bleeds through their text (popover tier ≥ .85)
+LAYER_ALPHA = 0.89      # menus/dialogs/suggestions: below this the page behind bleeds through their text (the guard: ≥ .9)
 CLEAR = 0.97            # a pixel counts as glass (desktop shows through) below this alpha
 
 

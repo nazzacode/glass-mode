@@ -251,11 +251,11 @@ class Page:
     async def detach_styles(self):
         """native render: remove the extension's stylesheets (headless → <link data-tz-file>), remember them"""
         await self.eval("window.__tz=[...document.querySelectorAll('link[data-tz-file]')];window.__tz.forEach(l=>l.remove());"
-                        "document.documentElement.classList.remove('tz-initialized')")
+                        "window.__tzOn=document.documentElement.classList.contains('tz-initialized');document.documentElement.classList.remove('tz-initialized')")
         await asyncio.sleep(0.6)
 
     async def attach_styles(self):
-        await self.eval("(window.__tz||[]).forEach(l=>document.head.append(l));document.documentElement.classList.add('tz-initialized');"
+        await self.eval("(window.__tz||[]).forEach(l=>document.head.append(l));if(window.__tzOn)document.documentElement.classList.add('tz-initialized');"
                         "dispatchEvent(new Event('resize'))")  # the guard judged the bare page meanwhile: look again
         await asyncio.sleep(0.8)
 

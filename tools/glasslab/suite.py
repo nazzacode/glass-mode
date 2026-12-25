@@ -105,7 +105,9 @@ async def visit_screens(xpi, out, screens, bounds, do_explore, scheme, prefs):
             await pg.open(sc)
             if sc.get("auto"):  # site without a style → measure auto glass (same switch as the popup toggle)
                 await pg.eval(AUTO)
-                await asyncio.sleep(1.5)
+                await asyncio.sleep(5)  # it reads its own result at .4, 1.5 and 4 s and may step down
+                side = await pg.eval("document.documentElement.dataset.tzGlass")
+                sc = {**sc, "modes": [side if side in MODES else scheme]}  # it follows the page's side, never flips it
             rows = await measure_screen(pg, sc, out, bounds)
             results += rows
             if do_explore and sc.get("explore", True) and not sc.get("replay") and not rows[0]["wall"]:

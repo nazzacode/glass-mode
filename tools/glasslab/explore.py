@@ -12,7 +12,7 @@ from .lab import KEY
 from .metrics import alpha_map, layer_ok, region_alpha, rkey, score
 
 DANGER = (  # English + the main European languages; tested against every label source of a control (probes/triggers.js)
-    r"delet|remov|discard|trash|spam|archiv|send|repl|forward|\bpost|publish|tweet|share|invite|sign.?out|log.?out"
+    r"notif|unread|delet|remov|discard|trash|spam|archiv|send|repl|forward|\bpost|publish|tweet|share|invite|sign.?out|log.?out"
     r"|subscri|follow|block|report|mute|leave|buy|pay|purchase|order|checkout|call|install|download|upgrade|clear|reset"
     r"|empty|cancel|account|profile|mark|move|snooze|accept|decline|rsvp|join|submit|save|confirm|apply|approve|like"
     r"|vote|star|pin\b|unsend|disable|turn off|transfer"

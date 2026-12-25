@@ -593,6 +593,132 @@
    "id": "annas-archive-account",
    "url": "http://annas-archive.pk/account",
    "replay": "annas-archive.pk"
+  },
+  {
+   "id": "govuk-home",
+   "url": "https://design-system.service.gov.uk/components/"
+  },
+  {
+   "id": "luma-home",
+   "url": "https://luma.com/london",
+   "test_logged_out": [
+    "luma.com"
+   ]
+  },
+  {
+   "id": "zendocs-home",
+   "url": "https://docs.zen-browser.app/"
+  },
+  {
+   "id": "pocketcasts-home",
+   "url": "https://pocketcasts.com/",
+   "test_logged_out": [
+    "pocketcasts.com"
+   ]
+  },
+  {
+   "id": "openrouter-home",
+   "url": "https://openrouter.ai/models",
+   "test_logged_out": [
+    "openrouter.ai"
+   ]
+  },
+  {
+   "id": "linkedin-company",
+   "url": "https://www.linkedin.com/company/linkedin",
+   "test_logged_out": [
+    "linkedin.com",
+    "www.linkedin.com"
+   ]
+  },
+  {
+   "id": "gsignin-home",
+   "url": "https://accounts.google.com/signin",
+   "explore": false
+  },
+  {
+   "id": "amazon-search",
+   "url": "https://www.amazon.co.uk/s?k=usb+c+cable",
+   "test_logged_out": [
+    "amazon.co.uk",
+    "www.amazon.co.uk"
+   ]
+  },
+  {
+   "id": "govuk-service",
+   "url": "https://www.gov.uk/browse/benefits"
+  },
+  {
+   "id": "auto-guardian",
+   "url": "https://www.theguardian.com/uk",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "theguardian.com"
+   ]
+  },
+  {
+   "id": "auto-pypi",
+   "url": "https://pypi.org/project/numpy/",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "pypi.org"
+   ]
+  },
+  {
+   "id": "auto-arxiv",
+   "url": "https://arxiv.org/abs/1706.03762",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "arxiv.org"
+   ]
+  },
+  {
+   "id": "auto-nixpkgs-search",
+   "url": "https://search.nixos.org/packages?query=zen",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "search.nixos.org"
+   ]
+  },
+  {
+   "id": "auto-netlify-docs",
+   "url": "https://docs.netlify.com/",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "docs.netlify.com"
+   ]
+  },
+  {
+   "id": "auto-airtable",
+   "url": "https://www.airtable.com/",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "airtable.com"
+   ]
+  },
+  {
+   "id": "auto-easyjet",
+   "url": "https://www.easyjet.com/en",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "easyjet.com"
+   ]
+  },
+  {
+   "id": "auto-hyprland-wiki",
+   "url": "https://wiki.hypr.land/",
+   "auto": true,
+   "explore": false,
+   "test_logged_out": [
+    "wiki.hypr.land"
+   ]
   }
  ]
 }

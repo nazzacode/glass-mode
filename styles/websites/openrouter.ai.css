@@ -1,0 +1,28 @@
+@import url("../shared/glass.css");
+
+/* OpenRouter. No useful tokens: near-black surfaces and grey inks are written on hashed or utility classes, so containers
+   are cleared and text follows the glass inks. Kept: the lime accent and its black label (buttons, active tab). */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+body :where(div, section, header, nav, aside, main, footer, ul, li, table, thead, tbody, tr, td, th, form, pre):where(:not([role="progressbar"], [role="switch"], [style*="background"])) {
+	background-color: transparent !important;
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+body,
+body :where(:not(button, button *, .or-button--display-default, .or-button--display-default *, [style*="color"], svg *)) {
+	color: var(--g-fg) !important;
+}
+:root[data-tz-glass] body :is(a, button):not(.or-button--display-default) span,
+:root[data-tz-glass] body button:not(.or-button--display-default) {
+	color: var(--g-fg-2) !important;
+}
+:is(input, textarea) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+}

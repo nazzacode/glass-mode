@@ -325,6 +325,95 @@
 			],
 			"run_at": "document_start",
 			"favicon": "https://icons.duckduckgo.com/ip3/annas-archive.li.ico"
+		},
+		{
+			"name": "GOV.UK",
+			"matches": [
+				"^https?://(www\\.)?gov\\.uk/",
+				"^https?://([a-z0-9-]+\\.)+service\\.gov\\.uk/"
+			],
+			"css": [
+				"./styles/websites/gov.uk.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/gov.uk.ico"
+		},
+		{
+			"name": "Luma",
+			"matches": [
+				"^https?://(www\\.)?(luma\\.com|lu\\.ma)/"
+			],
+			"css": [
+				"./styles/websites/luma.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/luma.com.ico"
+		},
+		{
+			"name": "Zen docs",
+			"matches": [
+				"^https?://docs\\.zen-browser\\.app/"
+			],
+			"css": [
+				"./styles/websites/docs.zen-browser.app.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/zen-browser.app.ico"
+		},
+		{
+			"name": "Pocket Casts",
+			"matches": [
+				"^https?://([a-z]+\\.)?pocketcasts\\.com/"
+			],
+			"css": [
+				"./styles/websites/pocketcasts.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/pocketcasts.com.ico"
+		},
+		{
+			"name": "OpenRouter",
+			"matches": [
+				"^https?://(www\\.)?openrouter\\.ai/"
+			],
+			"css": [
+				"./styles/websites/openrouter.ai.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/openrouter.ai.ico"
+		},
+		{
+			"name": "LinkedIn",
+			"matches": [
+				"^https?://([a-z]{2,3}\\.)?linkedin\\.com/"
+			],
+			"css": [
+				"./styles/websites/linkedin.com.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/linkedin.com.ico"
+		},
+		{
+			"name": "Google sign-in",
+			"matches": [
+				"^https?://accounts\\.google\\.(com|[a-z]{2,3}(\\.[a-z]{2})?)/"
+			],
+			"css": [
+				"./styles/websites/accounts.google.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/accounts.google.com.ico"
+		},
+		{
+			"name": "Amazon",
+			"matches": [
+				"^https?://(www\\.)?amazon\\.(com|[a-z]{2,3}(\\.[a-z]{2})?)/"
+			],
+			"css": [
+				"./styles/websites/amazon.css"
+			],
+			"run_at": "document_start",
+			"favicon": "https://icons.duckduckgo.com/ip3/amazon.co.uk.ico"
 		}
 	]
 }

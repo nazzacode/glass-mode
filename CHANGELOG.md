@@ -2,6 +2,25 @@
 
 Installed copies update themselves within a day (about:addons → Check for Updates: now).
 
+## Next
+
+Glass now turns on when it should. Six causes of "sometimes it works" are fixed, each with a test:
+
+- A slow image or advert no longer holds the glass back until the whole page has finished loading.
+- Pages that rebuild themselves after loading (most web apps) keep their glass.
+- Moving between sections of an app picks the right style each time, without a reload.
+- Going back to a page shows the current opacity, not the one from when you left it.
+- Automatic glass survives a site replacing its whole page body.
+- Google's sign-in pages were getting Gmail's or Calendar's style. They have their own now.
+
+Notion works again at its new address, app.notion.com.
+
+New sites: GOV.UK and its services, Luma, Zen docs, Pocket Casts, OpenRouter, LinkedIn, Google sign-in and Amazon.
+They were tested signed out, so signed-in pages may still have solid patches.
+
+Linear's home page, Spotify's home and search, and DuckDuckGo's Search Assist lost the solid blocks they had picked up
+from recent redesigns. The opacity slider now lands exactly on the number it shows.
+
 ## 1.0.13
 
 **Substack: the writer app reads again.** In the post editor, Preview, Settings, Version history, Info, Edit LaTeX and

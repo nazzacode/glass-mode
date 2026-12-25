@@ -313,3 +313,8 @@ body [class*="button-module"][class*="__button"]:not([class*="primary-solid"]) *
 ::placeholder {
 	color: var(--g-fg-3) !important;
 }
+/* Search Assist chat bubble: declared on inner elements, so map it everywhere */
+:root,
+:root * {
+	--theme-assist-bg-chat-system: var(--g-fill) !important;
+}

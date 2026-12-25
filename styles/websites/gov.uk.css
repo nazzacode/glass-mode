@@ -1,0 +1,78 @@
+@import url("../shared/glass.css");
+
+/* GOV.UK and its services. One style for every *.service.gov.uk: they share the GOV.UK Frontend classes (govuk-*, stable by
+   policy). New releases also paint from --govuk-* tokens, older services only from the classes → both are mapped.
+   Kept as they are: the crown header, green/red buttons, tags, error borders. */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+:root,
+body {
+	--govuk-body-background-colour: transparent !important;
+	--govuk-template-background-colour: transparent !important;
+	--govuk-surface-background-colour: var(--g-fill) !important;
+	--govuk-text-colour: var(--g-fg) !important;
+	--govuk-surface-text-colour: var(--g-fg) !important;
+	--govuk-secondary-text-colour: var(--g-fg-2) !important;
+	--govuk-hint-colour: var(--g-fg-2) !important;
+	--govuk-input-border-colour: var(--g-fg-3) !important;
+	--govuk-border-colour: var(--g-line-strong) !important;
+	--govuk-surface-border-colour: var(--g-line-strong) !important;
+	--govuk-link-colour: var(--g-blue) !important;
+	--govuk-link-visited-colour: var(--g-purple) !important;
+	--govuk-link-hover-colour: var(--g-blue) !important;
+	--govuk-link-active-colour: var(--g-blue) !important;
+	--govuk-error-colour: var(--g-red) !important;
+	--govuk-success-colour: var(--g-green) !important;
+}
+
+.govuk-template,
+.govuk-template__body,
+.govuk-main-wrapper,
+.govuk-width-container {
+	background-color: transparent !important;
+}
+.govuk-footer,
+.govuk-service-navigation,
+.govuk-cookie-banner,
+.govuk-summary-card__title-wrapper,
+.govuk-tabs__list-item,
+.govuk-inset-text,
+.govuk-accordion__section-button:hover {
+	background-color: var(--g-fill) !important;
+}
+
+/* text: components set their own near-black */
+:is(.govuk-body, .govuk-body-l, .govuk-body-m, .govuk-body-s, .govuk-body-lead, .govuk-heading-xl, .govuk-heading-l, .govuk-heading-m, .govuk-heading-s,
+	.govuk-list, .govuk-label, .govuk-fieldset, .govuk-fieldset__legend, .govuk-table, .govuk-table__header, .govuk-table__cell, .govuk-table__caption,
+	.govuk-summary-list, .govuk-summary-card__title, .govuk-details, .govuk-details__text, .govuk-warning-text__text, .govuk-inset-text, .govuk-footer,
+	.govuk-accordion__section-heading-text, .govuk-accordion__section-button, .govuk-tabs, .govuk-breadcrumbs, .govuk-breadcrumbs__list-item,
+	.govuk-service-navigation, .govuk-panel--interruption, .govuk-error-summary, .govuk-cookie-banner__heading, .govuk-cookie-banner__content) {
+	color: var(--g-fg) !important;
+}
+:is(.govuk-hint, .govuk-caption-xl, .govuk-caption-l, .govuk-caption-m, .govuk-character-count__message) {
+	color: var(--g-fg-2) !important;
+}
+:is(.govuk-link, .govuk-back-link, .govuk-breadcrumbs__link, .govuk-footer__link, .govuk-details__summary, .govuk-service-navigation__link, .govuk-tabs__tab,
+	.govuk-accordion__show-all, .govuk-pagination__link):not(.govuk-link--inverse, .govuk-button, :focus) {
+	color: var(--g-blue) !important;
+}
+:is(.govuk-error-message, .govuk-error-summary__list a):not(:focus) {
+	color: var(--g-red) !important;
+}
+:is(.govuk-input, .govuk-textarea, .govuk-select) {
+	background-color: var(--g-fill) !important;
+	color: var(--g-fg) !important;
+	border-color: var(--g-fg-3) !important;
+}
+/* yellow focus highlight carries black text: never recolour it */
+:is(a, summary, button):focus-visible {
+	color: #0b0c0c !important;
+}
+/* www.gov.uk page furniture: pale blue title band */
+.gem-c-inverse-header,
+.browse__breadcrumb-wrapper {
+	background-color: var(--g-fill) !important;
+}

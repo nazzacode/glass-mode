@@ -1,0 +1,100 @@
+@import url("../shared/glass.css");
+
+/* Luma. Its --*-color tokens → glass tiers. Kept: primary (inverse) buttons, event colours, the floating chat button. */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+:root,
+body {
+	--primary-bg-color: transparent !important;
+	--primary-color: var(--g-fg) !important;
+	--secondary-color: var(--g-fg-2) !important;
+	--tertiary-color: var(--g-fg-2) !important;
+	--popover-bg-color: var(--g-popover) !important;
+	--depressed-secondary-bg-color: var(--g-fill) !important; /* inset/raised → fill */
+	--secondary-bg-color: var(--g-fill) !important; /* inset/raised → fill */
+	--secondary-color-alpha: var(--g-fg-2) !important;
+	--tertiary-color-alpha: var(--g-fg-3) !important;
+	--card-hover-border-color: var(--g-fill-hover) !important;
+	--card-border-color: var(--g-fill) !important;
+	--card-bg-color: var(--g-fill) !important;
+	--toggle-error-active-disabled-bg-color: var(--g-fill-selected) !important;
+	--toggle-error-active-bg-color: var(--g-fill-selected) !important;
+	--toggle-success-active-disabled-bg-color: var(--g-fill-selected) !important;
+	--toggle-success-active-bg-color: var(--g-fill-selected) !important;
+	--toggle-active-disabled-bg-color: var(--g-fill-selected) !important;
+	--toggle-active-bg-color: var(--g-fill-selected) !important;
+	--select-menu-selected-color: var(--g-fill-selected) !important;
+	--select-menu-focus-color: var(--g-fill-hover) !important;
+	--select-menu-hover-color: var(--g-fill-hover) !important;
+	--light-button-hover-bg-color: var(--g-fill-hover) !important;
+	--secondary-button-hover-bg-color: var(--g-fill-hover) !important;
+	--secondary-button-bg-color: var(--g-fill) !important;
+	--tagged-input-item-bg-color: var(--g-fill) !important;
+	--solid-input-hover-bg-color: var(--g-fill-hover) !important;
+	--solid-input-bg-color: var(--g-fill) !important;
+	--input-accessory-text-bg-color: var(--g-fill) !important;
+	--input-focus-bg-color: var(--g-fill) !important;
+	--input-hover-bg-color: var(--g-fill-hover) !important;
+	--input-bg-color: var(--g-fill) !important;
+	--naked-input-hover-bg-color: var(--g-fill-hover) !important;
+	--table-hover-bg-color: var(--g-fill-hover) !important;
+	--rich-text-toolbar-button-active-hover-bg-color: var(--g-fill-hover) !important;
+	--rich-text-toolbar-button-hover-bg-color: var(--g-fill-hover) !important;
+	--secondary-button-hover-link-color: var(--g-fg-2) !important;
+	--secondary-button-link-color: var(--g-fg-2) !important;
+	--secondary-button-color: var(--g-fg-2) !important;
+	--table-border-color: var(--g-line) !important;
+	--checkbox-hover-border-color: var(--g-line) !important;
+	--checkbox-border-color: var(--g-line) !important;
+	--solid-input-border-color: var(--g-line) !important;
+	--input-focus-border-color: var(--g-line) !important;
+	--input-hover-border-color: var(--g-line) !important;
+	--input-border-color: var(--g-line) !important;
+	--table-mobile-divider-color: var(--g-line) !important;
+	--table-divider-color: var(--g-line) !important;
+	--table-header-divider-color: var(--g-line) !important;
+	--editor-selected-node-border-color: var(--g-line) !important;
+	--banner-border-color: var(--g-line) !important;
+	--unread-badge-border-color: var(--g-line) !important;
+	--divider-color: var(--g-line) !important;
+	--active-border-color: var(--g-line) !important;
+	--secondary-border-color: var(--g-line) !important;
+	--primary-border-color: var(--g-line) !important;
+	--error-placeholder-color: var(--g-red) !important;
+	--warning-active-color: var(--g-orange) !important;
+	--warning-content-color: var(--g-orange) !important;
+	--warning-color: var(--g-orange) !important;
+	--error-active-color: var(--g-red) !important;
+	--error-content-color: var(--g-red) !important;
+	--error-color: var(--g-red) !important;
+	--success-active-color: var(--g-green) !important;
+	--success-content-color: var(--g-green) !important;
+	--success-color: var(--g-green) !important;
+	--nav-link-hover-color: var(--g-blue) !important;
+	--nav-link-color: var(--g-blue) !important;
+}
+
+.lux-menu,
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+.lux-menu {
+	color: var(--g-fg) !important;
+}
+/* main buttons: white on dark, black on light is Luma's own; on glass they take the accent */
+:root,
+body {
+	--primary-button-bg-color: var(--g-accent) !important;
+	--primary-button-hover-bg-color: var(--g-accent) !important;
+	--primary-button-color: #fff !important;
+	--primary-button-hover-color: #fff !important;
+}
+/* "Subscribe" over the city photo: hard white with dark text → same accent */
+.lux-button.primary {
+	background-color: var(--g-accent) !important;
+	color: #fff !important;
+}

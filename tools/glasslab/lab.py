@@ -5,7 +5,7 @@ GLASSLAB_BROWSER=zen (default): Zen Flatpak, throwaway profile inside the sandbo
 GLASSLAB_BROWSER=firefox: any Firefox ≥ 138 on PATH (or GLASSLAB_FIREFOX=path) — CI and contributors without Zen. Extension
   installed as a temporary add-on over BiDi (unsigned OK); cookies from a Zen profile if one exists, else logged out.
 Same engine (Gecko), same CSS — results match except for login state."""
-import asyncio, base64, configparser, contextlib, io, itertools, json, os, shutil, sqlite3, subprocess, time
+import asyncio, fcntl, base64, configparser, contextlib, io, itertools, json, os, shutil, sqlite3, subprocess, time
 from pathlib import Path
 
 import websockets
@@ -79,9 +79,18 @@ def setup(xpi, scheme="dark", extra_prefs=None, also=()):
     if (LAB / "cookies.sqlite").exists():
         db = sqlite3.connect(LAB / "cookies.sqlite")
         db.execute("pragma wal_checkpoint(truncate)")
+        if not os.environ.get("GLASSLAB_GOOGLE"):
+            drop_google(db)
         db.close()
     site_storage(live)
     extra_logins()
+
+
+def drop_google(db):
+    """Google ends a login it sees in several browsers at once, and the lab's is a copy of the user's own (2026-12-25: a
+    four-port run signed it out) → signed-in Google screens only with GLASSLAB_GOOGLE=1, one port, nothing beside it"""
+    db.execute("delete from moz_cookies where host like '%.google.com' or host like '%.google.co.uk' or host like '%.youtube.com' or host in ('google.com', 'youtube.com')")
+    db.commit()
 
 
 STORAGE_CACHE = SANDBOX / "glasslab-storage"  # next to LAB: same filesystem → hardlinks
@@ -95,6 +104,8 @@ def site_storage(live):
     if not src.exists() or not shutil.which("rsync"):
         return
     STORAGE_CACHE.mkdir(parents=True, exist_ok=True)
+    lock = open(STORAGE_CACHE.with_suffix(".lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)  # labs on other ports share this cache: two syncs at once left half-copied logins
     subprocess.run(["rsync", "-a", "--delete", "--max-size=50M", "--exclude=moz-extension*", "--exclude=/*/cache/",
                     f"{src}/", f"{STORAGE_CACHE}/"], check=False)
     (LAB / "storage").mkdir(exist_ok=True)

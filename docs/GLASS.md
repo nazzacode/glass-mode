@@ -12,7 +12,7 @@ Where this is going and what "verified" means: [NORTH-STAR.md](NORTH-STAR.md). W
 | `styles/shared/glass.css` | **single source of truth**: tiers, alphas, colours, fills, text, status, paper, reduced-transparency |
 | `styles/shared/gm3.css` | Google Material 3 token map, shared by Google apps (Calendar, Gmail, …) |
 | `styles/websites/<host>.css` | per site: maps the site's own tokens/regions onto glass tiers. Nothing else |
-| `data/ContentScripts.json` | site registry: `matches` (unanchored RegExp, first hit wins), `css`, optional `"glass": "dark"` (forced mode), `"glassUnless"` (selector on `<html>`: those pages keep auto, e.g. Linear app vs its dark-only marketing site) |
+| `data/ContentScripts.json` | site registry: `matches` (RegExp on the address without `?…` and `#…`, first hit wins; start with `^https?://`), `css`, optional `"glass": "dark"` (forced mode), `"glassUnless"` (selector on `<html>`: those pages keep auto, e.g. Linear app vs its dark-only marketing site) |
 | `src/main/transparent-zen.ts` | sets `:root[data-tz-glass=dark\|light]` (auto = `prefers-color-scheme`) and `--tz-glass-alpha` (popup slider) |
 | `styles/shared/auto-glass.css` + `src/main/modules/autoglass/` | auto glass: on-the-fly tiers for sites without a style (beta) |
 | `tools/glasslab/` | test suite, explorer, discovery, `add` pipeline, showcase + site builder (`./glasslab …`), `screens.json`, `baseline.json`, JS `probes/` |
@@ -187,6 +187,8 @@ private screens — `"private": [selectors]` — scrambled in-page first, iframe
 - Linear's app paints from a runtime theme engine (`.theme-provider-<hash>` → StyleX `--sx-<hash>` vars) plus inline
   dynamic styles; `discover` misses vars that feed relative colours, so its site file names vars from a full causal map
   (every var → sentinel on every provider, diff all elements) — see the comment in `linear.app.css`.
+- Google logins: off in the lab unless `GLASSLAB_GOOGLE=1`. The lab uses a copy of your own login; several browsers on it at once
+  made Google end it (2026-12-25). One port, nothing beside it.
 - SPAs that assign `html.className` (Discord) wipe the extension's root classes: `src/main/modules/RootMarks.ts` re-adds them.
 - Content scripts are classic scripts: a shared chunk import kills them (and the background, unless it's a module) —
   `tests/test_build.py` guards it.

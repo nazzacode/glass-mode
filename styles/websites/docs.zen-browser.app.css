@@ -1,0 +1,35 @@
+@import url("../shared/glass.css");
+
+/* Zen browser docs (Fumadocs theme). Its colours are --color-fd-* tokens; body text and cards read from them. */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+:root,
+:root * {
+	--color-fd-background: transparent !important;
+	--color-fd-card: var(--g-fill) !important;
+	--color-fd-muted: var(--g-fill) !important;
+	--color-fd-secondary: var(--g-fill) !important;
+	--color-fd-accent: var(--g-fill-hover) !important;
+	--color-fd-popover: var(--g-popover) !important;
+	--color-fd-foreground: var(--g-fg) !important;
+	--color-fd-card-foreground: var(--g-fg) !important;
+	--color-fd-popover-foreground: var(--g-fg) !important;
+	--color-fd-secondary-foreground: var(--g-fg) !important;
+	--color-fd-accent-foreground: var(--g-fg) !important;
+	--color-fd-muted-foreground: var(--g-fg-2) !important;
+	--color-fd-border: var(--g-line) !important;
+	--color-fd-primary: var(--g-fg) !important;
+	--color-fd-overlay: var(--g-scrim) !important;
+}
+#nd-sidebar,
+#nd-toc,
+#nd-subnav {
+	background-color: transparent !important;
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}

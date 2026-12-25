@@ -262,3 +262,14 @@ body.is-bootstrapped [data-focus-trap-active] > [role="dialog"] > div > div {
 	backdrop-filter: var(--g-blur);
 	box-shadow: var(--g-shadow), var(--g-highlight) !important;
 }
+/* site-wide announcement (Dec 2026): a white wrapper around the whole page with a light-theme bar on top */
+[data-takeover-top] {
+	background: transparent !important;
+}
+[data-takeover-top] > aside * {
+	color: var(--g-fg) !important;
+}
+[class*="_composerCard"] {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}

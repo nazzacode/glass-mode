@@ -1,0 +1,56 @@
+@import url("../shared/glass.css");
+
+/* LinkedIn. Artdeco + --color-* tokens in the app; the public pages (company, job, profile seen logged out) use fixed
+   utility classes instead. Grey page → frame, white cards → content. */
+
+:root,
+:root * {
+	--color-background-canvas: transparent !important;
+	--color-background-container: var(--g-content) !important;
+	--color-background-container-tint: var(--g-fill) !important;
+	--color-background-container-hover: var(--g-fill-hover) !important;
+	--color-background-none-tint-hover: var(--g-fill-hover) !important;
+	--color-text: var(--g-fg) !important;
+	--color-text-secondary: var(--g-fg-2) !important;
+	--color-text-low-emphasis: var(--g-fg-2) !important;
+	--color-text-link: var(--g-blue) !important;
+	--color-link: var(--g-blue) !important;
+	--color-link-visited: var(--g-purple) !important;
+	--color-border-faint: var(--g-line) !important;
+	--color-border-low-emphasis: var(--g-line) !important;
+	--color-icon: var(--g-fg-2) !important;
+}
+:is(.base-serp-page, .bg-color-background-canvas, .page-body, #main-content, .core-rail, .right-rail, .nav, header.header, .li-footer) {
+	background-color: transparent !important;
+}
+:is(.core-section-container, .bg-color-background-container, .top-card-layout, .aside-section-container, .artdeco-card, .global-nav__content, #global-nav) {
+	background-color: var(--g-content) !important;
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+/* public pages: fixed inks on utility classes */
+.modal__overlay {
+	background-color: transparent !important; /* the page under it stays readable; the box itself is popover glass */
+}
+:is(.contextual-sign-in-modal__screen, .modal__main) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+:is(.core-section-container, .top-card-layout, .aside-section-container, .modal__main, .cookie-policy, #artdeco-global-alert-container, header.header) :is(h1, h2, h3, h4, p, li, dt, dd, span, time, label),
+:is(.top-card-layout__cta, .nav__button-secondary, .btn-secondary-emphasis) {
+	color: var(--g-fg) !important;
+}
+:is(.core-section-container, .aside-section-container, .modal__main, .cookie-policy, #artdeco-global-alert-container) p a,
+.contextual-sign-in-modal__join-link {
+	color: var(--g-blue) !important;
+}
+:is(.btn-primary, [class*="btn-primary"], .sign-in-modal__outlet-btn) :is(span) {
+	color: inherit !important;
+}
+/* cookie notice: slate bar */
+.artdeco-global-alert {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}

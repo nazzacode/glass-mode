@@ -1,0 +1,32 @@
+@import url("../shared/gm3.css");
+
+/* Google sign-in, account chooser and consent. GM3 tokens: shared/gm3.css. The page is a frame, the form card is content.
+   The registry leaves the challenge and password steps to this sheet too: it only recolours, no script touches them. */
+
+:is(.S7xv8, .TcuCfd, .fAlnEc, [data-view-id], #yDmH0d, main) {
+	background-color: transparent !important;
+}
+.S7xv8 .TcuCfd {
+	background-color: var(--g-content) !important;
+}
+h1,
+label {
+	color: var(--g-fg) !important;
+}
+/* links and buttons: Google keeps its dark-theme blue when the browser is dark, unreadable on light glass */
+:root,
+:root * {
+	--gm3-sys-color-primary: var(--g-blue) !important;
+}
+:root[data-tz-glass="light"],
+:root[data-tz-glass="light"] * {
+	--gm3-sys-color-on-primary: #fff !important;
+}
+main a,
+main button:not(.VfPpkd-LgbsSe-OWXEXe-k8QpJ) :is(span),
+main button:not(.VfPpkd-LgbsSe) {
+	color: var(--g-blue) !important;
+}
+:root {
+	--g-body: var(--g-content-abs); /* one small form with long links: the thin frame tier is too faint for them */
+}

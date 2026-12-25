@@ -61,3 +61,10 @@
 .encore-dark-theme :is(.encore-text-body-small, .encore-text-marginal, .encore-text-marginal-bold):not(:is(.encore-inverted-set, .encore-inverted-light-set, .encore-bright-accent-set, [data-encore-id^="button"]) *) a {
 	color: var(--g-fg-2) !important;
 }
+/* same band when it is an empty block that no longer sits under an inline-styled parent; search: "Top result" card */
+#main-view main > div > div:empty[style*="background-color"] {
+	background-color: var(--g-fill-hover) !important;
+}
+#searchPage section:first-of-type > div:nth-of-type(2) > div > div:first-of-type {
+	background-color: var(--g-fill) !important;
+}

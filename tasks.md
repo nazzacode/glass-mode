@@ -6,6 +6,8 @@ Claim: `[/]` + `@<session> <date>`. Done → `[x]`, drop tag. Claims > 2 days wi
 Private notes (site list, launch kit): `launch/` (gitignored, local).
 
 ## Now
+- [/] Reliability, desktop balance, coverage (branch `portfolio/glass`) @glass 2026-12-25
+- [ ] Google screens (Gmail, Calendar, Drive, Gemini): not re-tested since 2026-12-25, the lab's copied login was ended by Google. Gemini's sidebar + menus are a new React island with solid rgb(31,31,31) panels; Drive: print sheet `.g-Yd`, tooltip; Calendar: `.gb_ed` tooltip. Run one port, `GLASSLAB_GOOGLE=1`
 - [/] Fix every fail from the strict full-suite run (2026-11-16) — see "Lab backlog" below @glass-backlog 2026-11-17
 - [ ] Crawl every covered site (`./glasslab crawl NAME URL`), fix leftover-surface tables; add crawl entry URLs to screens.json
 - [ ] Crawl: open non-link item views (issue peek, row expanders, settings tabs) — biggest remaining blind spot
@@ -13,7 +15,7 @@ Private notes (site list, launch kit): `launch/` (gitignored, local).
 - [ ] `glasslab add`: register at END of ContentScripts.json, CRLF (today: top, LF; fixed by hand each time)
 
 - [ ] Lab: mismatched pairs — dark glass over BRIGHT wallpaper (+ light over dark), at Nathan's thin local floors too; Gmail was unreadable live 2026-11-17 (desktop said dark, wallpaper pastel) and no row covered it
-- [ ] Desktop (nixos/Yotland, not this repo): DMS light toggle left gsettings color-scheme at prefer-dark → every site's auto glass wrong; make the toggle sync it
+- [x] Desktop (nixos/Yotland, not this repo): DMS light toggle left gsettings color-scheme at prefer-dark → every site's auto glass wrong; make the toggle sync it
 
 ## Stage 2: any site live (NORTH-STAR › Stage 2)
 - [ ] Run crawl with auto glass forced on covered sites → per-site auto-vs-handwritten gap table

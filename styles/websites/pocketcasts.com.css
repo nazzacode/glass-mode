@@ -1,0 +1,54 @@
+@import url("../shared/glass.css");
+
+/* Pocket Casts: the public site and the web player (play.pocketcasts.com). Theme tokens: --token-* and --legacy-*. */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+:root,
+body,
+[class*="theme"] {
+	--legacy-theme-background: transparent !important;
+	--token-primary-ui-01: transparent !important;
+	--token-primary-ui-02: var(--g-fill) !important;
+	--token-primary-ui-03: var(--g-fill) !important;
+	--token-primary-ui-04: var(--g-fill) !important;
+	--token-primary-ui-05: var(--g-line) !important;
+	--token-secondary-ui-01: transparent !important;
+	--token-secondary-ui-02: var(--g-fill) !important;
+	--legacy-navigation-background: transparent !important;
+	--legacy-navigation-background-hover: var(--g-fill-hover) !important;
+	--legacy-theme-background-hover: var(--g-fill-hover) !important;
+	--token-primary-text-01: var(--g-fg) !important;
+	--token-primary-text-02: var(--g-fg-2) !important;
+	--token-primary-text-02-selected: var(--g-fg) !important;
+	--token-secondary-text-01: var(--g-fg) !important;
+	--token-secondary-text-02: var(--g-fg-2) !important;
+	--token-primary-icon-02: var(--g-fg-2) !important;
+	--token-secondary-icon-01: var(--g-fg) !important;
+	--token-secondary-icon-02: var(--g-fg-2) !important;
+	--legacy-theme-text-primary: var(--g-fg) !important;
+	--legacy-theme-text-secondary: var(--g-fg-2) !important;
+	--legacy-navigation-text: var(--g-fg) !important;
+	--modern-style-border: var(--g-line) !important;
+}
+:is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+/* filled buttons take their label from the page colour, which is clear now */
+a[class*="_primary_"] {
+	color: rgb(var(--g-rgb)) !important;
+}
+.a8c-cookie-banner {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+.a8c-cookie-banner :is(p, a, button, h2, label) {
+	color: var(--g-fg) !important;
+}
+.a8c-cookie-banner button {
+	background-color: var(--g-fill) !important; /* accept and decline look the same */
+	border-color: var(--g-line-strong) !important;
+}

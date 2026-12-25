@@ -1,0 +1,79 @@
+@import url("../shared/glass.css");
+
+/* Amazon (every storefront). Retail pages are white with fixed inks on stable a-* / nav-* / s-* classes. Product photos have
+   white backgrounds of their own: they stay on a light tile. Kept: the dark top bar, yellow buttons, badges. */
+
+:root {
+	--g-body: var(--g-content-abs); /* content-first */
+}
+
+:is(#a-page, #pageContent, #search, #dp, #dp-container, #ppd, #rhf, .s-main-slot, .s-desktop-content, .s-result-item, .s-card-container, .a-section, .a-container,
+	.sg-col, .sg-col-inner, .sg-row, .a-box, .a-box-inner, .a-cardui, .a-carousel-card, #gw-layout, #s-refinements, .s-refinements-section,
+	.rush-component, #s-result-sort-select) {
+	background-color: transparent !important;
+}
+:is(.a-cardui, .puis-card-container, .a-box) {
+	background-color: var(--g-fill) !important;
+	border-color: var(--g-line) !important;
+}
+:is(.s-product-image-container, .s-image-square-aspect, .s-image-tall-aspect, #imgTagWrapperId) {
+	background-color: var(--g-paper) !important;
+	border-radius: 8px;
+}
+#a-page :is(.a-color-base, .a-color-price, .a-price, .a-size-base, .a-size-medium, .a-size-large, h1, h2, h3, h4, p, li, label, td, th, .a-text-bold, .a-list-item):not(.a-button *, .a-badge *, #navbar *, #nav-belt *, #nav-main *) {
+	color: var(--g-fg) !important;
+}
+#a-page :is(.a-color-secondary, .a-color-tertiary):not(.a-button *, .a-badge *) {
+	color: var(--g-fg-2) !important;
+}
+#a-page :is(.a-link-normal, .a-link-emphasis, .a-color-link):not(:has(h2), h2 *, .a-button *, .a-badge *, #navbar *) {
+	color: var(--g-blue) !important;
+}
+#a-page :is(.a-color-success):not(.a-button *) {
+	color: var(--g-green) !important;
+}
+:is(.a-popover-wrapper, .a-dropdown-container .a-popover-inner, #nav-flyout-searchAjax, .nav-flyout) {
+	background-color: var(--g-popover) !important;
+	backdrop-filter: var(--g-blur);
+}
+/* strips and rails with hashed or no classes */
+#nav-subnav,
+[data-component-type="s-result-info-bar"],
+[data-component-type="s-result-info-bar"] :is(div, span:not(.a-button *)),
+[class*="_threeItemsPlus_"],
+[class*="_c2Itd_item_"] {
+	background-color: var(--g-fill) !important;
+}
+[data-component-type="s-result-info-bar"] :is(div, span:not(.a-button *)) {
+	background-color: transparent !important;
+}
+#nav-subnav a,
+[class*="_c2Itd_item_"] span:not(.a-badge *, [class*="_apexContainer_"] *, [class*="_labelContainer_"] *),
+.a-expander-prompt {
+	color: var(--g-fg) !important;
+}
+/* dimming layer behind search suggestions and menus */
+#nav-cover {
+	background-color: var(--g-scrim) !important;
+}
+#hmenu-content,
+.hmenu {
+	background-color: var(--g-popover) !important;
+}
+.hmenu :is(a, div) {
+	color: var(--g-fg) !important;
+}
+.nav-flyout :is(span, a, div) {
+	color: var(--g-fg) !important;
+}
+/* top bar: Amazon's navy with white text → dark glass in both modes */
+#navbar :is(#nav-belt, #nav-main, .nav-sprite-v1),
+#navbar:is(.nav-sprite-v1) {
+	background-color: var(--g-inverse) !important;
+}
+[class*="_ad-feedback-text"] {
+	color: var(--g-fg-2) !important;
+}
+.hmenu-dark-bkg-color {
+	background-color: var(--g-scrim) !important;
+}

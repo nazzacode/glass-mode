@@ -7,10 +7,12 @@ import type { Rgb } from "../autoglass/classify";
 import { toRgba } from "../color";
 import { type Kind, type Mark, PAGE_SHARE, cutsBlur, judge, toneFor } from "./rules";
 
-const POPUP = "[role=menu], [role=listbox], [role=dialog], [role=alertdialog], [role=tooltip], dialog[open]";
 const WATCH = ["class", "style", "hidden", "open", "aria-expanded", "aria-hidden", "data-state"];
 const BUDGET = 400; // elements looked at per frame; the sweep after it finds what a huge change hid
-const SETTLE = [120, 400]; // ms: panels that slide, grow or fade in are judged again on the way and once there
+const NX = 4; // points measured on a layer, across and down
+const NY = 4;
+const SETTLE = [160, 450]; // ms: panels that slide, grow or fade in are judged again on the way and once there
+const REST = 150;
 const SWEEP_EVERY = 250; // ms between sweeps while scrolling
 
 // ── the page, through shadow roots (content scripts may open closed ones)
@@ -36,24 +38,39 @@ const matches = (e: Element, sel: string) => {
 	}
 };
 const topLayer = (e: Element) => matches(e, ":modal, :popover-open");
-const alphaOf = (s: CSSStyleDeclaration) => (/url\(/.test(s.backgroundImage) ? 1 : (toRgba(s.backgroundColor)?.[3] ?? 0));
-const looksLikePane = (s: CSSStyleDeclaration) =>
-	alphaOf(s) > 0.02 || s.boxShadow !== "none" || s.backdropFilter !== "none" || Number.parseFloat(s.borderTopWidth) + Number.parseFloat(s.borderBottomWidth) > 0;
 const words = (e: Element) => [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent?.trim().length ?? 0) > 1);
-const content = (e: Element) => /^(IMG|VIDEO|CANVAS)$/.test(e.tagName) || words(e);
+
+/** what makes an element a layer; null for nearly everything, so the cheap tests come first */
+const POPUP_ROLE = /^(menu|listbox|dialog|alertdialog|tooltip)$/;
+const kindOf = (e: Element, s: CSSStyleDeclaration): Kind | null => {
+	if (e.tagName === "DIALOG" ? e.hasAttribute("open") : e.hasAttribute("popover") ? topLayer(e) : POPUP_ROLE.test(e.getAttribute("role") ?? "")) return "popup";
+	const p = s.position;
+	if (p === "static" || p === "relative" || e.tagName.startsWith("TZ-")) return null; // TZ-: our own panel and HUD
+	// a wide or tall one is a bar, judged once content has scrolled under it: a clear header over a hero is the site's design
+	if (p !== "absolute") return e.clientWidth >= innerWidth / 2 || e.clientHeight >= innerHeight / 2 ? "bar" : "float";
+	return s.zIndex !== "auto" || isPane(s) ? "float" : null;
+};
+const alphaOf = (s: CSSStyleDeclaration) => (/url\(/.test(s.backgroundImage) ? 1 : (toRgba(s.backgroundColor)?.[3] ?? 0));
+const isPane = (s: CSSStyleDeclaration) =>
+	alphaOf(s) > 0.02 || s.boxShadow !== "none" || s.backdropFilter !== "none" || Number.parseFloat(s.borderTopWidth) + Number.parseFloat(s.borderBottomWidth) > 0;
+
+// styles are read through Xray wrappers (slow), and neighbouring points share most of their stack → one look per element and frame
+type Look = { alpha: number; pane: boolean; words: boolean; content: boolean };
+let looks = new Map<Element, Look>();
+const look = (e: Element): Look => {
+	const known = looks.get(e);
+	if (known) return known;
+	const s = getComputedStyle(e);
+	const text = words(e);
+	const l = { alpha: alphaOf(s), pane: isPane(s), words: text, content: text || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName) };
+	looks.set(e, l);
+	return l;
+};
 const area = (r: DOMRect) => r.width * r.height;
 const share = (r: DOMRect) => area(r) / (innerWidth * innerHeight);
 const scrolled = (e: Element) => {
 	for (let a: Element | null = e; a; a = up(a)) if (a.scrollTop > 0) return true;
 	return false;
-};
-
-const kindOf = (e: Element, s: CSSStyleDeclaration): Kind | null => {
-	if (e.tagName.startsWith("TZ-")) return null; // our own panel and HUD
-	if (topLayer(e) || matches(e, POPUP)) return "popup";
-	// a wide or tall one is a bar, judged once content has scrolled under it: a clear header over a hero is the site's design
-	if (s.position === "fixed" || s.position === "sticky") return e.clientWidth >= innerWidth / 2 || e.clientHeight >= innerHeight / 2 ? "bar" : "float";
-	return s.position === "absolute" && (s.zIndex !== "auto" || looksLikePane(s)) ? "float" : null;
 };
 
 // ── measuring one layer
@@ -87,41 +104,50 @@ const common = (els: Element[]): Element | null =>
 		return x;
 	}, els[0] ?? null);
 
-const measure = (layer: HTMLElement): Found[] => {
+const measuredAt = new WeakMap<Element, number>(); // on screen and measured, when: a panel that moves every frame is measured every REST ms
+
+/** bad panes in a layer; null = nothing lies beneath it (yet: a page can scroll) */
+const measure = (layer: HTMLElement): Found[] | null => {
 	const style = getComputedStyle(layer);
 	const kind = kindOf(layer, style);
-	if (!kind || style.visibility !== "visible" || style.display === "none") return [];
+	if (!kind || style.visibility !== "visible" || style.display === "none") return null;
 	const r = layer.getBoundingClientRect();
 	const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
 	const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-	if (w < 40 || h < 16 || !(layer.textContent?.trim() || shadow(layer))) return [];
+	if (w < 40 || h < 16 || !(layer.textContent?.trim() || shadow(layer))) return null;
 	// a caption on its card is the site's own composition: for plain floats, content inside the same small container isn't "the page"
 	const home = kind === "float" ? layer.offsetParent : null;
 	const own = home && home !== document.body && share(home.getBoundingClientRect()) < 0.5 ? home : layer;
+	measuredAt.set(layer, performance.now());
 	const letters: Element[] = [];
 	const bad: { top: Element; panes: Element[]; through: number }[] = [];
-	for (let i = 1; i <= 5; i++) {
-		for (let j = 1; j <= 4; j++) {
-			const stack = stackAt(Math.max(r.left, 0) + (w * i) / 6, Math.max(r.top, 0) + (h * j) / 5);
+	let solid = 0;
+	for (let i = 1; i <= NX; i++) {
+		for (let j = 1; j <= NY; j++) {
+			const stack = stackAt(Math.max(r.left, 0) + (w * i) / (NX + 1), Math.max(r.top, 0) + (h * j) / (NY + 1));
 			const k = stack.findIndex((e) => inside(layer, e));
 			const at = k < 0 ? (style.pointerEvents === "none" ? 0 : -1) : k; // tooltips let the pointer through: not in the stack
 			if (at < 0) continue;
-			let clear = k < 0 ? 1 - alphaOf(style) : 1;
+			let clear = k < 0 ? 1 - look(layer).alpha : 1;
 			const panes: Element[] = [];
 			for (const e of stack.slice(at)) {
 				const mine = inside(layer, e);
-				if (mine && words(e)) letters.push(e);
-				if (!mine && !inside(e, layer) && !inside(own, e) && content(e) && (kind !== "bar" || scrolled(e))) {
+				const l = look(e);
+				if (mine && l.words) letters.push(e);
+				if (!mine && !inside(e, layer) && !inside(own, e) && l.content && (kind !== "bar" || scrolled(e))) {
 					bad.push({ top: panes[panes.length - 1] ?? layer, panes, through: clear });
 					break;
 				}
-				const s = getComputedStyle(e);
-				if (mine && looksLikePane(s)) panes.push(e); // last one = the outermost pane at this point
-				clear *= 1 - alphaOf(s);
-				if (clear < 0.02) break;
+				if (mine && l.pane) panes.push(e); // last one = the outermost pane at this point
+				clear *= 1 - l.alpha;
+				if (clear < 0.02) {
+					solid++;
+					break;
+				}
 			}
 		}
 	}
+	if (!bad.length) return solid ? [] : null;
 	const found = new Map<HTMLElement, Found>();
 	for (const b of bad.sort((x, y) => y.through - x.through)) {
 		let pane: Element | null = b.panes.length ? b.top : null;
@@ -170,6 +196,7 @@ class Guard {
 	private observer?: MutationObserver;
 	private dirty = new Set<Element>();
 	private marked = new Set<HTMLElement>();
+	private done = new WeakSet<Element>(); // judged and readable: not looked at again until it, or something in or around it, changes
 	private roots = new WeakSet<ShadowRoot>();
 	private due = false;
 	private swept = 0;
@@ -179,8 +206,8 @@ class Guard {
 		if (this.observer) return;
 		this.observer = new MutationObserver((ms) => {
 			for (const m of ms) {
-				if (m.type === "attributes") this.dirty.add(m.target as Element);
-				else for (const n of m.addedNodes) if (n.nodeType === 1) this.dirty.add(n as Element);
+				if (m.type === "attributes") this.changed(m.target as Element);
+				else for (const n of m.addedNodes) if (n.nodeType === 1) this.changed(n as Element);
 			}
 			if (this.dirty.size) this.soon();
 		});
@@ -203,11 +230,17 @@ class Guard {
 		this.marked.clear();
 	}
 
+	private changed(e: Element): void {
+		this.dirty.add(e);
+		for (let x: Element | null = e, d = 0; x && d < 8; x = up(x), d++) this.done.delete(x);
+	}
+
 	// menus shown by :hover / :focus-within change no attribute: look around the element the pointer or focus reached
 	private touched = (e: Event): void => {
 		const at = e.composedPath()[0];
 		if (!(at instanceof Element)) return;
 		let root = at;
+		if (e.type.endsWith("end") || e.type.endsWith("run") || e.type.endsWith("start")) this.changed(at);
 		if (e.type === "pointerover" || e.type === "focusin") for (let i = 0; i < 3 && root.parentElement && root.parentElement !== document.body; i++) root = root.parentElement;
 		this.dirty.add(root);
 		this.soon();
@@ -216,6 +249,7 @@ class Guard {
 	private again = (): void => {
 		this.marked.forEach(wipe); // another width, another layout: judge afresh
 		this.marked.clear();
+		this.done = new WeakSet();
 		this.sweepSoon();
 	};
 
@@ -236,36 +270,45 @@ class Guard {
 		if (!this.observer) return;
 		const roots = [...this.dirty].filter((e) => e.isConnected);
 		this.dirty.clear();
-		const layers = this.layersIn(roots);
+		looks = new Map();
+		const { layers, all } = this.layersIn(roots);
 		this.check(layers);
-		if (layers.size) for (const ms of SETTLE) setTimeout(() => this.observer && this.check(layers), ms);
-		this.sweepSoon();
+		const open = [...layers].filter((l) => !this.done.has(l));
+		if (open.length) for (const ms of SETTLE) setTimeout(() => this.observer && this.recheck(open), ms);
+		if (!all) this.sweepSoon();
 	}
 
-	/** layers in or around what changed, looking at no more than BUDGET elements */
-	private layersIn(roots: Element[]): Set<HTMLElement> {
+	private recheck(layers: HTMLElement[]): void {
+		looks = new Map();
+		this.check(layers.filter((l) => !this.done.has(l)));
+	}
+
+	/** layers in or around what changed, looking at no more than BUDGET elements (`all` = that was enough) */
+	private layersIn(roots: Element[]): { layers: Set<HTMLElement>; all: boolean } {
 		const out = new Set<HTMLElement>();
 		let left = BUDGET;
-		const look = (e: Element) => {
+		const visit = (e: Element) => {
 			left--;
-			if (e instanceof HTMLElement && kindOf(e, getComputedStyle(e))) out.add(e);
+			const style = getComputedStyle(e);
+			if (style.display === "none") return false;
+			if (e instanceof HTMLElement && !this.done.has(e) && kindOf(e, style)) out.add(e);
 			const s = shadow(e);
 			if (s) {
 				this.follow(s);
 				for (const c of s.children) down(c);
 			}
+			return true;
 		};
 		const down = (e: Element) => {
 			if (left <= 0) return;
-			look(e);
-			for (const c of e.children) down(c);
+			if (visit(e)) for (const c of e.children) down(c);
 		};
 		for (const root of roots) {
 			if (left <= 0) break;
-			for (let x = up(root), d = 0; x && x !== document.body && x !== document.documentElement && d < 8; x = up(x), d++) if (x instanceof HTMLElement && kindOf(x, getComputedStyle(x))) out.add(x);
+			for (let x = up(root), d = 0; x && x !== document.body && x !== document.documentElement && d < 8; x = up(x), d++) if (x instanceof HTMLElement && !this.done.has(x) && kindOf(x, getComputedStyle(x))) out.add(x);
 			down(root);
 		}
-		return out;
+		return { layers: out, all: left > 0 };
 	}
 
 	private follow(s: ShadowRoot): void {
@@ -276,10 +319,14 @@ class Guard {
 
 	private check(layers: Iterable<HTMLElement>): void {
 		for (const l of layers) {
-			if (!l.isConnected) continue;
-			for (const f of measure(l)) {
+			if (!l.isConnected || performance.now() - (measuredAt.get(l) ?? Number.NEGATIVE_INFINITY) < REST) continue;
+			const found = measure(l);
+			if (found?.length === 0) this.done.add(l);
+			for (const f of found ?? []) {
 				paint(f);
+				looks.delete(f.pane);
 				this.marked.add(f.pane);
+				if (f.pane === l) this.done.add(l);
 			}
 			// a fixed panel inside a bar we blurred would be cut to that bar
 			const bar = getComputedStyle(l).position === "fixed" && l.parentElement?.closest<HTMLElement>("[data-tz-frost]:not([data-tz-frost=solid])");
@@ -301,13 +348,21 @@ class Guard {
 	/** what a change didn't name (a class on <body>, content sliding under a bar): hit-test the window on a grid. Rows hug
 	 *  the edges too: bars are 40–64 px, an even grid steps over them */
 	private sweep(): void {
+		looks = new Map();
+		const seen = new Set<Element>();
 		const layers = new Set<HTMLElement>();
+		const top = (x: number, y: number, root: Document | ShadowRoot): Element | null => {
+			const e = root.elementFromPoint(x, y);
+			const s = e && shadow(e);
+			if (!s || s === root) return e;
+			this.follow(s);
+			return top(x, y, s) ?? e;
+		};
 		for (const y of [12, 36, ...[1, 2, 3, 4, 5].map((j) => (innerHeight * j) / 6), innerHeight - 36, innerHeight - 12])
 			for (let i = 1; i <= 7; i++)
-				for (let e: Element | null = stackAt((innerWidth * i) / 8, y)[0] ?? null; e && e !== document.body; e = up(e)) {
-					const s = shadow(e);
-					if (s) this.follow(s);
-					if (e instanceof HTMLElement && !layers.has(e) && kindOf(e, getComputedStyle(e))) layers.add(e);
+				for (let e = top((innerWidth * i) / 8, y, document); e && e !== document.body && !seen.has(e); e = up(e)) {
+					seen.add(e);
+					if (e instanceof HTMLElement && !this.done.has(e) && kindOf(e, getComputedStyle(e))) layers.add(e);
 				}
 		this.check(layers);
 	}

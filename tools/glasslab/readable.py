@@ -14,7 +14,7 @@ THROUGH = 0.1        # unblurred: at most this much of what's beneath may show
 THROUGH_BLUR = 0.5   # blurred: the tint still has to carry the text
 HOVER = 6
 HOVERS = """JSON.stringify([...document.querySelectorAll('header a, header button, nav a, nav button, nav li, [role=banner] a')].map(e => e.getBoundingClientRect())
-  .filter(r => r.width > 20 && r.height > 10 && r.top >= 0 && r.top < 160).map(r => [r.left + r.width / 2, r.top + r.height / 2])
+  .filter(r => r.width > 20 && r.height > 10 && r.top >= 0 && r.top < 160 && r.left >= 0 && r.right <= innerWidth).map(r => [r.left + r.width / 2, r.top + r.height / 2])
   .filter((p, i, a) => a.findIndex(q => Math.abs(q[0] - p[0]) < 30) === i).slice(0, %d))""" % HOVER
 SCROLL = """(y => { const big = [document.scrollingElement, ...document.querySelectorAll('main, div, section')].filter(e => e && e.scrollHeight > e.clientHeight + 200
   && e.clientHeight > innerHeight * .5 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY)));
@@ -62,6 +62,8 @@ async def page(pg, url, mode, out, native=False, settle=5):
     await pg.clear_backdrop()
     black.save(out / f"{name(url)}.{mode}.black.png")
     white.save(out / f"{name(url)}.{mode}.white.png")
+    if not runs0:
+        return {"error": "blank page (no text without glass either)", "ok": False}
     was = {rkey(r): (min(r["cr"]), r["fg"]) for r in runs0}
     m = score(await pg.probe("text", bounds, [0, 0, 0, 0]) or [], was, [], {"surface": 1})
     seen, shot = {}, out / f"{name(url)}.{mode}"
@@ -84,7 +86,7 @@ async def page(pg, url, mode, out, native=False, settle=5):
     c = min(m["contrast"])
     return {"wall": False, "contrast": c, "glass": glass_share(alpha_map(black, white)), "layers": len(seen), "see_through": fails,
             "failing": m["failing"][:4], "texts": m["texts"], "state": await pg.eval("document.documentElement.dataset.tzAuto || ''"),
-            "ok": c >= 0.9 and not fails and m["texts"] > 0}
+            "ok": c >= 0.9 and not fails}
 
 
 async def run(xpi, out, urls, modes=("dark", "light"), native=False):
@@ -125,4 +127,4 @@ def summary(rows):
     ok = sum(all(r["ok"] for r in rs) for rs in seen.values())
     pages = [r for rs in seen.values() for r in rs]
     return (f"readable: {ok}/{len(seen)} sites ({ok / max(1, len(seen)):.0%}); text {sum(r['contrast'] >= .9 for r in pages)}/{len(pages)} pages, "
-            f"layers {sum(not r['see_through'] for r in pages)}/{len(pages)} pages; not measured {len(by) - len(seen)}")
+            f"layers {sum(not r['see_through'] for r in pages)}/{len(pages)} pages, glass on {sum(r['glass'] >= .3 for r in pages)}/{len(pages)} pages; not measured {len(by) - len(seen)}")

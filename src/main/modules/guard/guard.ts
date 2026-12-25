@@ -118,6 +118,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 	// a caption on its card is the site's own composition: for plain floats, content inside the same small container isn't "the page"
 	const home = kind === "float" ? layer.offsetParent : null;
 	const own = home && home !== document.body && share(home.getBoundingClientRect()) < 0.5 ? home : layer;
+	const wide = w > innerWidth / 2; // on a scrolled page whatever is under a top bar now, letters pass there next
 	measuredAt.set(layer, performance.now());
 	const letters: Element[] = [];
 	const bad: { top: Element; panes: Element[]; through: number }[] = [];
@@ -134,7 +135,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 				const mine = inside(layer, e);
 				const l = look(e);
 				if (mine && l.words) letters.push(e);
-				if (!mine && !inside(e, layer) && !inside(own, e) && l.content && (kind !== "bar" || scrolled(e))) {
+				if (!mine && !inside(e, layer) && !inside(own, e) && (kind === "bar" ? scrolled(e) && (l.content || (wide && e !== document.body && e !== document.documentElement)) : l.content)) {
 					bad.push({ top: panes[panes.length - 1] ?? layer, panes, through: clear });
 					break;
 				}
@@ -147,7 +148,7 @@ const measure = (layer: HTMLElement): Found[] | null => {
 			}
 		}
 	}
-	if (!bad.length) return solid ? [] : null;
+	if (!bad.length) return solid === NX * NY ? [] : null; // solid all over, or nothing beneath it yet
 	const found = new Map<HTMLElement, Found>();
 	for (const b of bad.sort((x, y) => y.through - x.through)) {
 		let pane: Element | null = b.panes.length ? b.top : null;
@@ -177,6 +178,8 @@ const textColors = (e: Element): Rgb[] =>
 const paint = ({ pane, mark }: Found): void => {
 	const glass = document.documentElement.dataset.tzGlass === "light" ? "light" : "dark";
 	const tone = toneFor(textColors(pane), glass);
+	// a site's own background transition would fade the pane in over the letters it's there to hide
+	if (/all|background|backdrop/.test(getComputedStyle(pane).transitionProperty)) pane.dataset.tzStill = "";
 	if (pane.dataset.tzFrost !== mark) pane.dataset.tzFrost = mark;
 	if (tone) pane.dataset.tzTone = tone;
 	if (pane.getRootNode() === document) return;
@@ -188,6 +191,7 @@ const paint = ({ pane, mark }: Found): void => {
 const wipe = (e: HTMLElement): void => {
 	delete e.dataset.tzFrost;
 	delete e.dataset.tzTone;
+	delete e.dataset.tzStill;
 	if (e.getRootNode() !== document) for (const p of ["background-color", "backdrop-filter"]) e.style.removeProperty(p);
 };
 

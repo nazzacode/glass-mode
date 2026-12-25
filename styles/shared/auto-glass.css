@@ -12,6 +12,10 @@
 :root.tz-auto.tz-initialized:not(#tz-glass):not(#tz-g2):not(#tz-g3) body {
 	background: transparent !important;
 }
+/* the engine wasn't sure of this page: its background only, nothing else touched */
+:root.tz-auto.tz-tint.tz-initialized:not(#tz-glass):not(#tz-g2):not(#tz-g3) {
+	background: rgba(var(--g-rgb), max(var(--g-a-content), 0.92)) !important;
+}
 
 :root.tz-auto:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-tier="clear"] {
 	background-color: transparent !important;

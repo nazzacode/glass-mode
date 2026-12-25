@@ -11,6 +11,7 @@ export type Box = {
 	page: boolean; // <html> / <body>
 	parentTier: Tier | "page"; // nearest classified ancestor (clear ones pass their parent's through)
 	parentBg: Rgba; // that ancestor's own colour
+	side: Side; // the page's
 };
 
 export const parseColor = (c: string): Rgba | null => {
@@ -23,6 +24,10 @@ export const parseColor = (c: string): Rgba | null => {
 
 export const chroma = (c: Rgb | Rgba) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
 export const neutral = (c: Rgb | Rgba) => chroma(c) <= 24; // same line as the test suite's "neutral text"
+export type Side = "dark" | "light";
+/** which side a colour is on. Everything the engine touches must be on the page's own side: dark ink on light glass or the
+ *  reverse is safe even where a role was guessed wrong; turning a light page dark is not (headlines over pictures, logos) */
+export const sideOf = (c: Rgb | Rgba): Side => (0.2126 * (c[0] / 255) ** 2.2 + 0.7152 * (c[1] / 255) ** 2.2 + 0.0722 * (c[2] / 255) ** 2.2 > 0.3 ? "light" : "dark");
 const near = (a: Rgba, b: Rgba) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= 9;
 
 export const classify = (b: Box, vw: number, vh: number): Tier => {
@@ -30,7 +35,8 @@ export const classify = (b: Box, vw: number, vh: number): Tier => {
 	const view = vw * vh, area = b.w * b.h;
 	const bar = b.h <= 80 && b.w >= 0.5 * vw, sidebar = b.w <= 0.3 * vw && b.h >= 0.5 * vh;
 	if (b.floating && area >= 0.8 * view) return b.bg[3] < 0.95 ? "scrim" : "clear"; // dimming layer vs full-screen shell
-	if (!neutral(b.bg)) return "keep"; // brand fills, chips, data colours: the site's own
+	// brand fills, chips, data colours: the site's own; so is a dark band on a light page (footers, inverted cards)
+	if (!neutral(b.bg) || (b.bg[3] > 0.5 && sideOf(b.bg) !== b.side)) return "keep";
 	// fixed/floating bars and sidebars sit over scrolling content: frame glass + blur (Apple toolbars), not clear
 	if (b.floating && ((b.w >= 0.5 * vw && b.h <= 0.3 * vh) || sidebar)) return "chrome";
 	const onPage = b.parentTier === "page" || b.parentTier === "clear";
@@ -76,6 +82,25 @@ export const statusInk = ([r, g, b]: Rgb): "red" | "orange" | "green" | "blue" |
 	const h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
 	return h < 20 || h >= 330 ? "red" : h < 65 ? "orange" : h < 170 ? "green" : h < 260 ? "blue" : "purple";
 };
+
+/** what the page is made of, from the topmost surface at points across the window: its side and its commonest colour.
+ *  <body>'s own colour isn't enough: app shells cover it. null = nothing painted (the browser's white, or dark, canvas) */
+export const pageBase = (surfaces: (Rgba | null)[], canvas: Side): { side: Side; base: Rgb } => {
+	const bare: Rgb = canvas === "dark" ? [28, 27, 34] : [255, 255, 255];
+	const all = surfaces.map((c): Rgb => (c ? [c[0], c[1], c[2]] : bare));
+	const lights = all.filter((c) => sideOf(c) === "light").length;
+	const side: Side = lights * 2 >= all.length ? "light" : "dark";
+	const count = new Map<string, { n: number; c: Rgb }>();
+	for (const c of all.filter((c) => sideOf(c) === side)) {
+		const k = c.join();
+		count.set(k, { n: (count.get(k)?.n ?? 0) + 1, c });
+	}
+	return { side, base: [...count.values()].sort((a, b) => b.n - a.n)[0]?.c ?? (side === "dark" ? [28, 27, 34] : [255, 255, 255]) };
+};
+
+/** text on the page's own side against it (light text on a light page) sits on something the engine can't see: a picture, a
+ *  canvas, a pseudo-element → its colour is the site's */
+export const foreignInk = (text: Rgb, side: Side, base: Rgb): boolean => sideOf(text) === side && apca(text, base) < 30;
 
 /** ink for a rank where the text sits: on frame glass (no pane under it) one rank stronger; the tertiary ink only for
  *  large text (≥ 24px) — glass.css floors are calibrated for fg-2 labels; fg-3 needs size (APCA Lc45 large-text tier) */

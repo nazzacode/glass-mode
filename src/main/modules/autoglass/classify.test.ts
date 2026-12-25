@@ -1,10 +1,10 @@
 // auto glass classifier: pure decisions from measured features (node --test)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Box, classify, contentFirst, inkFor, inkRanks, neutral, parseColor, statusInk } from "./classify.ts";
+import { type Box, classify, contentFirst, foreignInk, inkFor, inkRanks, neutral, pageBase, parseColor, statusInk } from "./classify.ts";
 
 const VW = 1400, VH = 1000;
-const box = (o: Partial<Box>): Box => ({ bg: [255, 255, 255, 1], w: 300, h: 200, floating: false, page: false, parentTier: "page", parentBg: [240, 242, 245, 1], ...o });
+const box = (o: Partial<Box>): Box => ({ bg: [255, 255, 255, 1], w: 300, h: 200, floating: false, page: false, parentTier: "page", parentBg: [240, 242, 245, 1], side: "light", ...o });
 
 test("parseColor", () => {
 	assert.deepEqual(parseColor("rgb(1, 2, 3)"), [1, 2, 3, 1]);
@@ -82,4 +82,22 @@ test("content-first: most text without a pane under it → the whole page takes 
 	assert.ok(contentFirst({ page: 900, pane: 100 }));
 	assert.ok(!contentFirst({ page: 300, pane: 700 }));
 	assert.ok(!contentFirst({ page: 0, pane: 0 }));
+});
+
+test("a dark band on a light page is the site's own", () => {
+	assert.equal(classify(box({ bg: [20, 20, 22, 1], w: VW, h: 300 }), VW, VH), "keep");
+	assert.equal(classify(box({ bg: [20, 20, 22, 1], w: 700, h: 300, side: "dark" }), VW, VH), "content");
+});
+
+test("the page's side comes from what covers the window, not from <body>", () => {
+	const shell = Array(40).fill([18, 18, 18, 1]), rest = Array(9).fill([255, 255, 255, 1]);
+	assert.deepEqual(pageBase([...shell, ...rest], "light"), { side: "dark", base: [18, 18, 18] });
+	assert.equal(pageBase(Array(49).fill(null), "light").side, "light");
+	assert.equal(pageBase(Array(49).fill(null), "dark").side, "dark");
+});
+
+test("white text on a white page sits on something unseen: hands off", () => {
+	assert.ok(foreignInk([255, 255, 255], "light", [255, 255, 255]));
+	assert.ok(!foreignInk([90, 90, 90], "light", [255, 255, 255]));
+	assert.ok(!foreignInk([230, 230, 230], "dark", [18, 18, 18]));
 });

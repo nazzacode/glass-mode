@@ -1,6 +1,7 @@
 """glasslab readable: can every page and every layer on it be read? Signed out, any site, styled or not.
 
-Per site: page text contrast against its own native render (metrics.score), then every layer lying over content, as the page
+Per site: every piece of text and line art the native render shows, compared pixel by pixel with the glass render
+(metrics.legible: nothing is skipped because a probe couldn't reach it), then every layer lying over content, as the page
 is scrolled, its top navigation hovered and its safe menus opened (explore's read-only rules). A layer passes when what's
 beneath is blurred for real or hardly shows (probes/readable.js). One row per site and theme; the share that passes is
 the number to quote. Sites without a style are measured with auto glass on; --native measures them without glass."""
@@ -8,10 +9,11 @@ import asyncio, contextlib, json, re
 from pathlib import Path
 
 from . import explore, lab, suite
-from .metrics import alpha_map, glass_share, rkey, score
+from .metrics import alpha_map, glass_share, legible
 
 THROUGH = 0.1        # unblurred: at most this much of what's beneath may show
 THROUGH_BLUR = 0.5   # blurred: the tint still has to carry the text
+TEXT, MARKS = 0.95, 0.9  # share of the characters, of the icons and logos, that stay as readable as they were
 HOVER = 6
 HOVERS = """JSON.stringify([...document.querySelectorAll('header a, header button, nav a, nav button, nav li, [role=banner] a')].map(e => e.getBoundingClientRect())
   .filter(r => r.width > 20 && r.height > 10 && r.top >= 0 && r.top < 160 && r.left >= 0 && r.right <= innerWidth).map(r => [r.left + r.width / 2, r.top + r.height / 2])
@@ -52,20 +54,22 @@ async def page(pg, url, mode, out, native=False, settle=5):
         return {"wall": True, "ok": False}
     bounds = suite.backdrops()[0]
     await pg.detach_styles()
-    runs0 = await pg.probe("text", bounds, [0, 0, 0, 0]) or []  # the page as the site made it
+    was = await pg.shot()  # the page as the site made it
+    boxes = await pg.probe("boxes") or []
+    await asyncio.sleep(2)
+    still = await pg.shot()
     await pg.attach_styles()
+    if not boxes:
+        return {"error": "blank page (no text without glass either)", "ok": False}
     if not native:
         await pg.eval(suite.AUTO)
-        await asyncio.sleep(2)
-        await pg.glass(mode, suite.DEFAULT_ALPHA)
+        await asyncio.sleep(3)
+        await pg.eval(f"document.documentElement.style.setProperty('--tz-glass-alpha', '{suite.DEFAULT_ALPHA}')")
     black, white = await pg.shot("#000"), await pg.shot("#fff")
     await pg.clear_backdrop()
-    black.save(out / f"{name(url)}.{mode}.black.png")
-    white.save(out / f"{name(url)}.{mode}.white.png")
-    if not runs0:
-        return {"error": "blank page (no text without glass either)", "ok": False}
-    was = {rkey(r): (min(r["cr"]), r["fg"]) for r in runs0}
-    m = score(await pg.probe("text", bounds, [0, 0, 0, 0]) or [], was, [], {"surface": 1})
+    for k, im in (("native", was), ("black", black), ("white", white)):
+        im.save(out / f"{name(url)}.{mode}.{k}.png")
+    m = legible(boxes, was, black, white, bounds, still)
     seen, shot = {}, out / f"{name(url)}.{mode}"
     await layers(pg, seen, "open", shot)
     for y in (500, 0):
@@ -83,10 +87,8 @@ async def page(pg, url, mode, out, native=False, settle=5):
     if not native:
         await explore.visit(pg, name(url), one, settle=settle, max_triggers=5)
     fails = [l for l in seen.values() if bad(l)]
-    c = min(m["contrast"])
-    return {"wall": False, "contrast": c, "glass": glass_share(alpha_map(black, white)), "layers": len(seen), "see_through": fails,
-            "failing": m["failing"][:4], "texts": m["texts"], "state": await pg.eval("document.documentElement.dataset.tzAuto || ''"),
-            "ok": c >= 0.9 and not fails}
+    return {"wall": False, **m, "glass": glass_share(alpha_map(black, white)), "layers": len(seen), "see_through": fails,
+            "state": await pg.eval("document.documentElement.dataset.tzAuto || ''"), "ok": m["text"] >= TEXT and m["marks"] >= MARKS and not fails}
 
 
 async def run(xpi, out, urls, modes=("dark", "light"), native=False):
@@ -94,7 +96,7 @@ async def run(xpi, out, urls, modes=("dark", "light"), native=False):
     rows = []
     for mode in modes:  # glass follows the desktop theme, and so does the site: both, together
         for part in range(0, len(urls), 12):  # a fresh browser every dozen sites: one crash costs a dozen, not the run
-            async with lab.session(None if native else xpi, out / f"zen-{mode}.log", scheme=mode) as pg:
+            async with lab.session(None if native else xpi, out / f"zen-{mode}.log", scheme=mode, extra_prefs={"ui.prefersReducedMotion": 1}) as pg:
                 for url in urls[part:part + 12]:
                     try:
                         r = await asyncio.wait_for(page(pg, url, mode, out, native), 150)
@@ -113,9 +115,9 @@ def line(r):
     if r.get("wall") or r.get("error"):
         return f"  --   {name(r['url']):40s} {r['mode']:5s} {'bot check' if r.get('wall') else r['error']}"
     worst = max(r["see_through"], key=lambda l: l["through"], default=None)
-    return (f"  {'ok  ' if r['ok'] else 'FAIL'} {name(r['url']):40s} {r['mode']:5s} text {r['contrast']:4.0%}  glass {r['glass']:4.0%} {r['state']:7s} layers {r['layers']:2d}"
+    return (f"  {'ok  ' if r['ok'] else 'FAIL'} {name(r['url']):40s} {r['mode']:5s} text {r['text']:4.0%}  icons {r['marks']:4.0%}  glass {r['glass']:4.0%} {r['state']:7s} layers {r['layers']:2d}"
             + (f"  SEE-THROUGH {len(r['see_through'])}: {worst['label'][:50]} {worst['through']:.0%} ({worst['when']})" if worst else "")
-            + (f"  {r['failing'][0]['sel'][:40]} Lc {min(r['failing'][0]['lc'])}/{r['failing'][0]['target']}" if r["contrast"] < 0.9 and r["failing"] else ""))
+            + (f"  LOST {r['lost'][0]['sel'][:36]} {r['lost'][0]['t'][:20]!r} {r['lost'][0]['native']}→{r['lost'][0]['glass']}" if r["text"] < TEXT or r["marks"] < MARKS else ""))
 
 
 def summary(rows):
@@ -126,5 +128,5 @@ def summary(rows):
     seen = {u: rs for u, rs in by.items() if not any(r.get("wall") or r.get("error") for r in rs)}
     ok = sum(all(r["ok"] for r in rs) for rs in seen.values())
     pages = [r for rs in seen.values() for r in rs]
-    return (f"readable: {ok}/{len(seen)} sites ({ok / max(1, len(seen)):.0%}); text {sum(r['contrast'] >= .9 for r in pages)}/{len(pages)} pages, "
+    return (f"readable: {ok}/{len(seen)} sites ({ok / max(1, len(seen)):.0%}); text {sum(r['text'] >= TEXT for r in pages)}/{len(pages)} pages, icons {sum(r['marks'] >= MARKS for r in pages)}/{len(pages)}, "
             f"layers {sum(not r['see_through'] for r in pages)}/{len(pages)} pages, glass on {sum(r['glass'] >= .3 for r in pages)}/{len(pages)} pages; not measured {len(by) - len(seen)}")

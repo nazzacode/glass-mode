@@ -147,6 +147,9 @@
 	background-color: var(--g-popover) !important;
 	backdrop-filter: var(--g-blur) !important;
 }
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-still] {
+	transition-property: opacity, transform, translate, scale, visibility, height, max-height, clip-path !important; /* everything a menu opens with, minus its background */
+}
 :root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost="bar"] {
 	background-color: rgba(var(--g-rgb), max(var(--g-a-content), 0.6)) !important; /* the slider may thin it, not to nothing */
 }

@@ -54,7 +54,13 @@ const whenParsed = (f: () => void): void => {
 };
 
 class TransparentZen {
-	private autoGlass = new AutoGlass();
+	private autoGlass = new AutoGlass((side, level) => {
+		this.siteGlass = side; // glass follows the page, not the desktop: a light-only site stays light, as in any browser
+		this.applySettingsGlass();
+		if (level !== "native") return;
+		this.setOpaque(true);
+		setGuard(false);
+	});
 	private autoOn = false;
 	private siteStyle: SupportedWebsite | undefined; // registry entry when this page has a hand-made style
 	private siteStyleOn = false;
@@ -378,6 +384,8 @@ class TransparentZen {
 		this.autoOn = on;
 		if (!on) {
 			this.autoGlass.stop();
+			this.siteGlass = undefined;
+			this.applySettingsGlass();
 			removeStyles("styles/shared/auto-glass.css");
 			return;
 		}

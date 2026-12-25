@@ -47,6 +47,49 @@ def composite(black, white, wall):
     return Image.fromarray(np.clip(B + (1 - a) * bg, 0, 255).astype("uint8"))
 
 
+def lightness(img):
+    """APCA screen luminance per pixel"""
+    a = (np.asarray(img, dtype=np.float32)[..., :3] / 255) ** 2.4
+    y = a @ np.array([0.2126729, 0.7151522, 0.072175], dtype=np.float32)
+    return np.where(y > 0.022, y, y + np.clip(0.022 - y, 0, None) ** 1.414)
+
+
+def pixel_contrast(y, rect):
+    """|Lc| between a box's ground (its median) and what is drawn on it (the pixels furthest from it)"""
+    x0, y0, w, h = rect
+    box = y[y0:y0 + h, x0:x0 + w]
+    if not box.size:
+        return 0.0
+    bg = float(np.median(box))
+    lo, hi = (float(v) for v in np.percentile(box, (3, 97)))
+    dark, light = (bg ** 0.56 - lo ** 0.57) * 1.14 if bg > lo else 0, (hi ** 0.62 - bg ** 0.65) * 1.14 if hi > bg else 0
+    v = max(dark, light)
+    return 0.0 if v < 0.1 else (v - 0.027) * 100
+
+
+def legible(boxes, native, black, white, bounds, still=None, floor=60, big=45, keep=0.8, seen=35):
+    """what could be read on the native page and still can on glass, from pixels alone: → {text, marks, lost}. A box counts when
+    the native render shows it (≥ `seen`) and it holds still (`still` = the native page again, later); it passes at ≥ `floor`
+    (`big` for large type) or ≥ `keep` of native, over the darkest and brightest wallpaper"""
+    a = alpha_map(black, white)[..., None]
+    B = np.asarray(black.convert("RGB"), dtype=np.float32)
+    was, now = lightness(native.convert("RGB")), [lightness(B + (1 - a) * np.array(b, dtype=np.float32)) for b in bounds]
+    later = lightness(still.convert("RGB")) if still else was
+    got, tot, lost = {"text": 0, "mark": 0}, {"text": 0, "mark": 0}, []
+    for b in boxes:
+        n = pixel_contrast(was, b["rect"])
+        if n < seen or abs(pixel_contrast(later, b["rect"]) - n) > 8:
+            continue
+        g = min(pixel_contrast(y, b["rect"]) for y in now)
+        tot[b["kind"]] += b["n"]
+        if g >= min(big if b["rect"][3] >= 26 else floor, n * keep):
+            got[b["kind"]] += b["n"]
+        else:
+            lost.append({"sel": b["sel"], "t": b["t"], "kind": b["kind"], "n": b["n"], "native": round(n), "glass": round(g), "rect": b["rect"]})
+    share = lambda k: round(got[k] / tot[k], 3) if tot[k] else 1.0
+    return {"text": share("text"), "marks": share("mark"), "lost": sorted(lost, key=lambda l: -l["n"])[:12]}
+
+
 def rkey(r):
     """identity of a text run across native/glass renders: selector + text + position (layout is identical)"""
     return (r["sel"], r["t"], r.get("x", 0) // 4, r.get("y", 0) // 4)

@@ -16,7 +16,7 @@ def auto(request, xpi, fixture_url, tmp_path_factory):  # noqa: F811
     out = tmp_path_factory.mktemp(f"auto-{request.param}")
 
     async def go():
-        async with lab.session(xpi, out / "browser.log") as pg:
+        async with lab.session(xpi, out / "browser.log", scheme=request.param) as pg:
             await pg.goto(fixture_url("plain.html"), settle=1)
             await pg.eval(START)
             await asyncio.sleep(1.5)
@@ -72,11 +72,11 @@ def test_fast(auto):
 @pytest.fixture(scope="module")
 def docs(xpi, fixture_url, tmp_path_factory):  # noqa: F811
     async def go():
-        async with lab.session(xpi, tmp_path_factory.mktemp("docs") / "browser.log") as pg:
+        async with lab.session(xpi, tmp_path_factory.mktemp("docs") / "browser.log", scheme="light") as pg:
             await pg.goto(fixture_url("docs.html"), settle=0.5)
             await pg.eval(START)
             await asyncio.sleep(3)  # the consent banner appears at 1.2 s
-            await pg.glass("dark", 0.45)
+            await pg.glass("light", 0.45)
             unity = await pg.probe("unity")
             runs = await pg.probe("text", BOUNDS, [0, 0, 0, 0])
             r = metrics.score(runs, {}, unity["fgs"], unity)
@@ -118,7 +118,7 @@ def modern(xpi, fixture_url, tmp_path_factory):  # noqa: F811
             await pg.eval("document.getElementById('list').append(Object.assign(document.createElement('li'), {textContent: 'new'}))")
             await asyncio.sleep(0.3)
             r["walked"] = int(await pg.eval("document.documentElement.dataset.tzAutoWalked"))
-            # a mutation inside the card on the image hero: its new text is inked like the first pass
+            # a card on a picture stays the site's, and so does what's added to it later
             await pg.eval("document.getElementById('hero-card').append(Object.assign(document.createElement('p'), {id: 'late', textContent: 'late text'}))")
             await asyncio.sleep(0.3)
             r["late"] = await pg.eval("document.getElementById('late').dataset.tzInk ?? null")
@@ -139,8 +139,31 @@ def test_appended_row_walks_only_itself(modern):
     assert modern["walked"] <= 5, modern["walked"]
 
 
-def test_rewalk_context_matches_first_pass(modern):
-    assert modern["late"] == modern["first"] and modern["late"] is not None, modern
+def test_what_sits_on_a_picture_is_left_alone(modern):
+    assert modern["late"] is None and modern["first"] is None, modern
+
+
+def test_light_page_stays_light_on_a_dark_desktop(xpi, fixture_url, tmp_path):  # noqa: F811
+    """glass follows the page's side: a light-only site isn't turned dark (headlines over pictures and logos would vanish)"""
+    async def go():
+        async with lab.session(xpi, tmp_path / "browser.log", scheme="dark") as pg:
+            await pg.goto(fixture_url("docs.html"), settle=0.5)
+            await pg.eval(START)
+            await asyncio.sleep(1)
+            return await pg.eval("JSON.stringify([document.documentElement.dataset.tzGlass, document.documentElement.dataset.tzAuto])")
+    assert asyncio.run(go()) == '["light","full"]'
+
+
+def test_a_page_it_gets_wrong_steps_down(xpi, fixture_url, tmp_path):  # noqa: F811
+    """text drawn over surfaces the engine can't see: it notices, and does less"""
+    async def go():
+        async with lab.session(xpi, tmp_path / "browser.log", scheme="light") as pg:
+            await pg.goto(fixture_url("unsure.html"), settle=0.5)
+            await pg.eval(START)
+            await asyncio.sleep(2.5)
+            return await pg.eval("JSON.stringify([document.documentElement.dataset.tzAuto, document.querySelectorAll('[data-tz-tier], [data-tz-ink]').length])")
+    level, marks = __import__("json").loads(asyncio.run(go()))
+    assert level in ("tint", "native") and marks == 0
 
 
 def test_state_class_recolour_is_reread(modern):
@@ -149,4 +172,4 @@ def test_state_class_recolour_is_reread(modern):
 
 def test_stacked_id_important_rules_still_get_glass(docs):
     """cookie widgets (#ccc #consent { … !important }): background AND text both remapped, never just one"""
-    assert docs["banner"].startswith("rgba(") and docs["banner_fg"] == "rgb(242, 242, 245)", (docs["banner"], docs["banner_fg"])
+    assert docs["banner"].startswith("rgba(") and docs["banner_fg"] == "rgb(28, 28, 30)", (docs["banner"], docs["banner_fg"])

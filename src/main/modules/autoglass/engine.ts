@@ -94,6 +94,7 @@ export class AutoGlass {
 		const root = document.documentElement;
 		const ours = ["tz-auto", "tz-initialized", "tz-opaque", "tz-tint"].filter((c) => root.classList.contains(c));
 		root.classList.remove(...ours);
+		root.style.setProperty("transition", "none", "important"); // else a fading background is read halfway
 		const probe = document.body.appendChild(document.createElement("i"));
 		probe.style.cssText = "position:fixed;left:-9px;width:1px;height:1px;background:Canvas";
 		const canvas = (toRgba(getComputedStyle(probe).backgroundColor)?.[0] ?? 255) < 128 ? "dark" : "light";
@@ -105,6 +106,8 @@ export class AutoGlass {
 				if (c !== undefined) seen.push(c);
 			}
 		root.classList.add(...ours);
+		void getComputedStyle(root).backgroundColor; // settle before transitions come back
+		root.style.removeProperty("transition");
 		const page = pageBase(seen, canvas);
 		const turned = page.side !== this.side;
 		this.side = page.side;
@@ -245,22 +248,26 @@ export class AutoGlass {
 	private process(root: Element): void {
 		if (this.level !== "full") return;
 		const ctx = this.context(root);
-		this.walk(root, ctx.tier, ctx.bg, ctx.keep);
+		this.walk(root, ctx.tier, ctx.bg, ctx.keep, ctx.lifted);
 	}
 
 	/** what walk() would carry into a re-walked subtree: nearest surface ancestor (tier + its colour); keep only if a
 	 *  kept surface (image, brand fill) sits between the subtree and that surface — same rules as the first pass */
-	private context(root: Element): { tier: Tier | "page"; bg: Rgba; keep: boolean } {
+	private context(root: Element): { tier: Tier | "page"; bg: Rgba; keep: boolean; lifted: boolean } {
 		let keep = false;
+		let lifted = false;
+		let painted = false;
 		for (let e = root.parentElement; e; e = e.parentElement) {
 			const t = (e as HTMLElement).dataset?.tzTier as Tier | undefined;
+			painted ||= t !== undefined;
+			lifted ||= !painted && e.matches(POPUP);
 			if (t === "keep") keep = true;
-			else if (t && t !== "clear") return { tier: t, bg: JSON.parse((e as HTMLElement).dataset.tzBg || "null") ?? [...this.base, 1], keep };
+			else if (t && t !== "clear") return { tier: t, bg: JSON.parse((e as HTMLElement).dataset.tzBg || "null") ?? [...this.base, 1], keep, lifted };
 		}
-		return { tier: "page", bg: [...this.base, 1] as Rgba, keep };
+		return { tier: "page", bg: [...this.base, 1] as Rgba, keep, lifted };
 	}
 
-	private walk(el: Element, parentTier: Tier | "page", parentBg: Rgba, inKeep: boolean): void {
+	private walk(el: Element, parentTier: Tier | "page", parentBg: Rgba, inKeep: boolean, lifted = false): void {
 		if (SKIP.has(el.tagName) || !(el instanceof HTMLElement)) return;
 		this.walked++;
 		const cs = getComputedStyle(el);
@@ -271,15 +278,19 @@ export class AutoGlass {
 		let tier = parentTier, bg = parentBg, keep = inKeep;
 		const image = cs.backgroundImage !== "none";
 		const own_ = own(el);
+		// a popup root is often clear and its child the panel: whatever paints first inside it is the popup
+		const lift = lifted || el.matches(POPUP);
+		let up = lift;
 		if (image) {
 			el.dataset.tzTier = "keep"; // images and gradients are content: untouched, and so is text drawn on them
 			keep = true;
 		} else if (own_) {
 			const r = el.getBoundingClientRect();
-			const floating = el.matches(POPUP) || ((cs.position === "fixed" || cs.position === "absolute") && (cs.boxShadow !== "none" || Number(cs.zIndex) > 0));
+			const floating = lift || ((cs.position === "fixed" || cs.position === "absolute") && (cs.boxShadow !== "none" || Number(cs.zIndex) > 0));
 			const page = el === document.body;
 			// on a picture or a kept colour everything stays the site's, but a menu opened there is ours
 			const t = keep && !floating ? "keep" : classify({ bg: own_, w: r.width, h: r.height, floating, page, parentTier, parentBg, side: this.side }, innerWidth, innerHeight);
+			up = false;
 			if (!page) el.dataset.tzTier = t; // body keeps glass.css's frame tint
 			if (t === "keep") keep = true;
 			else if (t !== "clear") {
@@ -289,7 +300,7 @@ export class AutoGlass {
 			}
 		}
 		this.ink(el, cs, keep, tier);
-		for (const c of el.children) this.walk(c, tier, bg, keep);
+		for (const c of el.children) this.walk(c, tier, bg, keep, up);
 	}
 
 	/** text colour → shared ink (neutral, ranked) or status ink (chromatic); text on kept surfaces stays the site's */

@@ -167,13 +167,20 @@ const measure = (layer: HTMLElement): Found[] | null => {
 	if (!bad.length && outer instanceof HTMLElement && lettersLost(grounds) && share(outer.getBoundingClientRect()) <= PAGE_SHARE) return [{ pane: outer, mark: "solid" }];
 	if (!bad.length) return solid === NX * NY ? [] : null; // solid all over, or nothing beneath it yet
 	const found = new Map<HTMLElement, Found>();
+	const text = common(letters);
+	const textArea = text ? area(text.getBoundingClientRect()) : 0;
+	const strip = kind === "bar" && Math.min(w / innerWidth, h / innerHeight) < 0.35; // not a window-sized wrapper holding a toast
+	// a bordered button in a bar isn't the bar's pane
+	const control = (e: Element) => {
+		const c = e.getBoundingClientRect();
+		return strip ? Math.max(c.width / w, c.height / h) < 0.5 || area(c) < 0.4 * area(r) : area(c) < 0.5 * textArea;
+	};
 	for (const b of bad.sort((x, y) => y.through - x.through)) {
-		let pane: Element | null = b.panes.length ? b.top : null;
-		if (!pane || share(pane.getBoundingClientRect()) > PAGE_SHARE) pane = b.panes.find((p) => p !== b.top && share(p.getBoundingClientRect()) <= PAGE_SHARE) ?? null;
+		let pane: Element | null = b.panes.length && !control(b.top) ? b.top : null;
+		if (!pane || share(pane.getBoundingClientRect()) > PAGE_SHARE) pane = b.panes.find((p) => p !== b.top && !control(p) && share(p.getBoundingClientRect()) <= PAGE_SHARE) ?? null;
 		if (!pane) {
 			// nothing painted: the layer itself, or, when that's a wide-open wrapper, the box its text sits in
-			const text = common(letters);
-			const loose = text && area(r) > 2.5 * area(text.getBoundingClientRect());
+			const loose = !strip && text && area(r) > 2.5 * textArea;
 			pane = share(r) > PAGE_SHARE || loose ? text : layer;
 		}
 		if (!(pane instanceof HTMLElement) || found.has(pane) || pane === document.body || share(pane.getBoundingClientRect()) > PAGE_SHARE) continue;
@@ -238,7 +245,15 @@ class Guard {
 		addEventListener("resize", this.again, { passive: true });
 		if (document.body) this.dirty.add(document.body);
 		this.soon();
+		// styles land after the first look (ours are injected, the site's own load late): what was solid then may be clear now
+		for (const ms of [600, 2000, 5000]) setTimeout(this.restyled, ms);
 	}
+
+	restyled = (): void => {
+		if (!this.observer) return;
+		this.done = new WeakSet();
+		this.sweepSoon();
+	};
 
 	stop(): void {
 		if (!this.observer) return;
@@ -390,4 +405,6 @@ class Guard {
 }
 
 const guard = new Guard();
+/** a stylesheet of ours just landed */
+export const restyled = (): void => guard.restyled();
 export const setGuard = (on: boolean): void => (on ? guard.start() : guard.stop());

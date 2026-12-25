@@ -6,7 +6,7 @@ import { panelMode, togglePanel } from "./modules/Panel";
 type GlassReply = { theme: GlassTheme; opacity: number; text: string; enabled: boolean; siteOff: boolean };
 import { glassKey } from "./modules/GlassKeys";
 import { toRgba } from "./modules/color";
-import { setGuard } from "./modules/guard/guard";
+import { restyled, setGuard } from "./modules/guard/guard";
 import { mark, setGlass, setProp, unmark } from "./modules/RootMarks";
 import { siteFor } from "../shared/Registry";
 import type { Browser } from "webextension-polyfill-ts";
@@ -346,7 +346,7 @@ class TransparentZen {
 		const file = this.siteStyle?.css?.[0];
 		if (on === this.siteStyleOn || !file) return;
 		this.siteStyleOn = on;
-		if (on) insertStyles(file, this.siteStyle?.matches);
+		if (on) insertStyles(file, this.siteStyle?.matches).then(restyled);
 		else removeStyles(file);
 	}
 
@@ -389,7 +389,7 @@ class TransparentZen {
 			removeStyles("styles/shared/auto-glass.css");
 			return;
 		}
-		insertStyles("styles/shared/auto-glass.css");
+		insertStyles("styles/shared/auto-glass.css").then(restyled);
 		const go = () => this.autoOn && this.autoGlass.start();
 		if (document.body) go();
 		else document.addEventListener("DOMContentLoaded", go, { once: true });

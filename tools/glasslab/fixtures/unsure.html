@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Unsure</title>
+<!-- a page auto glass misreads: grey text with a picture behind it in a sibling, so recolouring the text is a guess -->
+<style>body { margin: 0; background: #fff; font: 16px/1.5 sans-serif; } .row { position: relative; height: 90px; margin: 12px; }
+.pic { position: absolute; inset: 0; background: linear-gradient(90deg, #777, #999); } .row p { position: relative; margin: 0; padding: 20px; color: #333; }</style></head>
+<body><script>for (let i = 0; i < 9; i++) document.write('<div class="row"><div class="pic"></div><p>Text over a picture that is its sibling, not its parent, number ' + i + '.</p></div>')</script></body></html>

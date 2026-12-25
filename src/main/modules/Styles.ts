@@ -12,7 +12,9 @@ export async function insertStyles(filePath?: string, domains?: Array<string>): 
 	link.rel = "stylesheet";
 	link.href = browser.runtime.getURL(filePath);
 	link.dataset.tzFile = filePath;
+	const loaded = new Promise<void>((done) => link.addEventListener("load", () => done(), { once: true }));
 	(document.head ?? document.documentElement).append(link);
+	return loaded;
 }
 
 export function removeStyles(filePath: string): void {

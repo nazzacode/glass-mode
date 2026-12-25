@@ -142,25 +142,25 @@
 /* readable layers (content script: modules/guard marks them): never sharp text behind a layer's own. A bar the page scrolls
    under → content tier + blur; a menu, dialog or panel over the page → popover tier + blur; where a blur can't reach the
    page (a parent cuts it off) → near-solid. Tone: the layer's own text is the other mode's (dark letters in dark glass).
-   Three impossible ids: sites paint menus with "#id { … !important }" */
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost] {
+   Four impossible ids: sites paint menus with "#id { … !important }", and auto glass's own tiers carry three */
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-frost] {
 	background-color: var(--g-popover) !important;
 	backdrop-filter: var(--g-blur) !important;
 }
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-still] {
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-still] {
 	transition-property: opacity, transform, translate, scale, visibility, height, max-height, clip-path !important; /* everything a menu opens with, minus its background */
 }
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost="bar"] {
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-frost="bar"] {
 	background-color: rgba(var(--g-rgb), max(var(--g-a-content), 0.6)) !important; /* the slider may thin it, not to nothing */
 }
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost="solid"] {
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-frost="solid"] {
 	background-color: rgba(var(--g-rgb-raised), max(var(--g-a-popover), 0.95)) !important;
 	backdrop-filter: none !important;
 }
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost][data-tz-tone="dark"] {
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-frost][data-tz-tone="dark"] {
 	background-color: rgba(38, 38, 44, 0.95) !important;
 }
-:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3) [data-tz-frost][data-tz-tone="light"] {
+:root[data-tz-glass]:not(#tz-glass):not(#tz-g2):not(#tz-g3):not(#tz-g4) [data-tz-frost][data-tz-tone="light"] {
 	background-color: rgba(255, 255, 255, 0.95) !important;
 }
 

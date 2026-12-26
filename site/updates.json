@@ -3,6 +3,11 @@
     "transparent-zen@nazzacode": {
       "updates": [
         {
+          "version": "1.1.1",
+          "update_link": "https://github.com/nazzacode/glass-mode/releases/download/v1.1.1/glass-mode.xpi",
+          "update_hash": "sha256:990c7930a923b99e47db0b76e726a9d5785a6f17efe70d07ddf87b0909be6ead"
+        },
+        {
           "version": "1.1.0",
           "update_link": "https://github.com/nazzacode/glass-mode/releases/download/v1.1.0/glass-mode.xpi",
           "update_hash": "sha256:ff7510d9ad65f8d466bc9e43a4dc97ee3029bb4e1398edfa1f288ac681a3e3be"

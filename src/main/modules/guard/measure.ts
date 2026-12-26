@@ -37,6 +37,19 @@ const common = (els: Element[]): Element | null =>
 		return x;
 	}, els[0] ?? null);
 
+/** controls, titles and ad cards on a film are its player's: frosting YouTube's text layer blurred the whole video (1.1.0) */
+const onFilm = (layer: Element, r: DOMRect): boolean => {
+	for (let x = up(layer), d = 0; x && x !== document.body && d < 12; x = up(x), d++) {
+		const film = [...x.querySelectorAll("video")].find((v) => v.clientWidth > 160 && v.clientHeight > 90);
+		if (!film) continue;
+		// the player: about the film's size (a letterbox, a control row), and the layer lies within it
+		const p = x.getBoundingClientRect();
+		const within = r.left >= p.left - 2 && r.top >= p.top - 2 && r.right <= p.right + 2 && r.bottom <= p.bottom + 2;
+		return within && area(p) <= 2 * area(film.getBoundingClientRect());
+	}
+	return false;
+};
+
 export const measuredAt = new WeakMap<Element, number>(); // on screen and measured, when: a panel that moves every frame is measured every REST ms
 
 /** bad panes in a layer; null = nothing lies beneath it (yet: a page can scroll) */
@@ -48,6 +61,7 @@ export const measure = (layer: HTMLElement): Found[] | null => {
 	const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
 	const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
 	if (w < 40 || h < 16 || !(layer.textContent?.trim() || shadow(layer))) return null;
+	if (kind === "float" && onFilm(layer, r)) return [];
 	// a caption on its card is the site's own composition: for plain floats, content inside the same small container isn't "the page"
 	const home = kind === "float" ? layer.offsetParent : null;
 	const own = home && home !== document.body && share(home.getBoundingClientRect()) < 0.5 ? home : layer;

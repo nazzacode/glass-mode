@@ -18,10 +18,15 @@ ytd-app :where(div, section, header, nav, aside, main, ytd-masthead, ytd-browse,
 		.ytSpecTouchFeedbackShapeFill, #scrim, tp-yt-paper-progress *, [class*="Badge"], [role="progressbar"])) {
 	background-color: transparent !important;
 }
+/* ambient light: a canvas that fades to YouTube's own black → a dark box with edges on glass */
+#cinematics {
+	display: none !important;
+}
 tp-yt-app-drawer #scrim {
 	background: transparent !important; /* persistent guide sits under it at desktop widths */
 }
-:is(tp-yt-iron-dropdown, ytd-menu-popup-renderer, ytd-multi-page-menu-renderer, tp-yt-paper-dialog, [role="dialog"], [role="listbox"]) {
+/* not inside the player: YouTube gives a sheet over the whole video role="dialog", ours blurred the film (Dec 2026) */
+:is(tp-yt-iron-dropdown, ytd-menu-popup-renderer, ytd-multi-page-menu-renderer, tp-yt-paper-dialog, [role="dialog"], [role="listbox"]):not(.html5-video-player *) {
 	background-color: var(--g-popover) !important;
 	backdrop-filter: var(--g-blur);
 	box-shadow: var(--g-shadow) !important;

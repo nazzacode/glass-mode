@@ -2,6 +2,12 @@
 
 Installed copies update themselves within a day (about:addons → Check for Updates: now).
 
+## 1.1.1
+
+YouTube's video was blurred. The check for readable menus, new in 1.1.0, took the player's own text layer for a menu and
+frosted it. Text and controls on a film are now left to their player, on every site. YouTube's ambient light is off on
+glass: it left a dark box around the page.
+
 ## 1.1.0
 
 **The popup is made of the glass it controls.** Same colours as the pages, no blue; it follows light and dark and shows the

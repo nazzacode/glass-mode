@@ -27,8 +27,11 @@ def seen(request, xpi, fixture_url, tmp_path_factory):  # noqa: F811
             r["tone"] = await pg.eval("getComputedStyle(document.getElementById('darktext')).backgroundColor")
             r["tip"] = await pg.eval("getComputedStyle(document.getElementById('tip')).backdropFilter")
             r["cookies"] = await pg.eval("(e => (e.scrollIntoView({block: 'center'}), new Promise(r => setTimeout(() => r(getComputedStyle(e).backgroundColor), 900))))(document.getElementById('cookies'))")
+            await pg.eval("document.getElementById('player').scrollIntoView({block: 'center'})")
+            await asyncio.sleep(0.8)
+            r["film"] = await pg.eval("document.querySelector('#player [data-tz-frost]')?.id ?? 'clear'")
             await pg.eval("scrollTo(0, 0)")
-            r["left"] = await pg.eval("JSON.stringify(['side', 'blurred', 'caption', 'text'].filter(id => document.getElementById(id).dataset.tzFrost))")
+            r["left"] = await pg.eval("JSON.stringify(['side', 'blurred', 'caption', 'text', 'onfilm'].filter(id => document.getElementById(id).dataset.tzFrost))")
             await pg.eval("scrollTo(0, 600)")
             await asyncio.sleep(0.6)
             late = "document.head.append(Object.assign(document.createElement('style'), {textContent: '#%s{background:%s}'}))"
@@ -50,6 +53,11 @@ def test_menu_is_readable(seen, name):
         name = "wrap"  # the wrapper is the layer, its panel the pane
     assert name in seen["layers"], sorted(seen["layers"])
     assert not readable.bad(seen["layers"][name]), seen["layers"][name]
+
+
+def test_film_stays_clear(seen):
+    """text laid over a video belongs to its player: YouTube's overlay was frosted and blurred the film (1.1.0)"""
+    assert seen["film"] == "clear"
 
 
 def test_no_flash(seen):

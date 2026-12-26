@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Glass Mode",
-  "version": "1.0.13",
+  "version": "1.1.0",
   "description": "Transparent websites: frosted, liquid-glass panels over your desktop, with readable text.",
   "browser_specific_settings": {
     "gecko": {
@@ -36,8 +36,16 @@
     "default_popup": "dist/popup/popup.html",
     "default_icon": "assets/images/icon-on-light.svg",
     "theme_icons": [
-      { "dark": "assets/images/icon-on-light.svg", "light": "assets/images/icon-on-dark.svg", "size": 16 },
-      { "dark": "assets/images/icon-on-light.svg", "light": "assets/images/icon-on-dark.svg", "size": 32 }
+      {
+        "dark": "assets/images/icon-on-light.svg",
+        "light": "assets/images/icon-on-dark.svg",
+        "size": 16
+      },
+      {
+        "dark": "assets/images/icon-on-light.svg",
+        "light": "assets/images/icon-on-dark.svg",
+        "size": 32
+      }
     ],
     "default_title": "Glass Mode"
   },
